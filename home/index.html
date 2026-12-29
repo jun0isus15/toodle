@@ -3,95 +3,242 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>toodle — 답사기와 게임</title>
+    <title>toodle.page — 답사기와 게임</title>
     <meta name="description" content="국가유산을 찾아다닌 기록과 직접 만든 게임이 있는 곳." />
     <link rel="canonical" href="https://toodle.page/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="toodle" />
+    <meta property="og:title" content="toodle.page" />
     <meta property="og:description" content="국가유산을 찾아다닌 기록과 직접 만든 게임이 있는 곳." />
     <meta property="og:url" content="https://toodle.page/" />
+    <meta property="og:image" content="https://toodle.page/img/stairs.webp" />
     <meta property="og:locale" content="ko_KR" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&display=swap" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
     <style>
+      :root {
+        --ink: #17191c;
+        --soft: #54585e;
+        --ground: #f1f1f0;
+        --wall: #b8b4ac; /* 첫 사진 속 벽의 색. 사진 위쪽과 이어진다 */
+        --accent: #9e3a2f; /* 블로그의 강조색 */
+        --r: 10px;
+        --page: 1180px;
+      }
       * { box-sizing: border-box; margin: 0; }
+      html { scroll-behavior: smooth; scroll-padding-top: 64px; }
       body {
-        min-height: 100dvh;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        position: relative;
+        font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        color: var(--ink);
+        background: #fff;
+        line-height: 1.6;
         word-break: keep-all;
         -webkit-font-smoothing: antialiased;
       }
-      h1 {
-        position: absolute;
-        top: 28px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        font: 700 26px/1 Galmuri11, monospace;
-        z-index: 1;
+      img, svg { display: block; }
+      a { color: inherit; text-decoration: none; }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+      .bar {
+        position: sticky; top: 0; z-index: 2;
+        display: flex; align-items: center; gap: 4px;
+        height: 52px; padding: 0 24px;
+        background: rgb(244 244 243 / 0.94);
+        backdrop-filter: blur(10px);
+        font-size: 14px;
       }
-      /* 이름의 앞 절반은 답사 쪽, 뒤 절반은 게임 쪽에 걸친다 */
-      h1 span { width: 60px; }
-      h1 span:first-child { font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 30px; text-align: right; color: #1a1a1a; }
-      h1 span:last-child { color: #f3efe2; padding: 3px 0 0 1px; }
-      .side {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 36px;
-        padding: 96px 28px 56px;
+      .bar .name { margin-right: auto; font-weight: 700; font-size: 16px; padding: 10px 0; }
+      .bar a:not(.name) { padding: 9px 14px; border-radius: 6px; font-weight: 500; }
+      .bar a:not(.name):hover { background: #e2e2e0; }
+      .bar a.main { background: var(--accent); color: #fff; }
+      .bar a.main:hover { background: #843026; }
+
+      .hero {
+        position: relative; overflow: hidden;
+        height: calc(86svh - 52px); min-height: 540px; max-height: 900px;
+        background: var(--wall);
         text-align: center;
-        color: inherit;
-        text-decoration: none;
       }
-      .side svg { height: min(44vh, 380px); width: auto; max-width: 80%; }
-      h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.25; }
-      .side p { margin-top: 10px; font-size: 16px; line-height: 1.7; }
-      .go { display: inline-block; margin-top: 20px; font-size: 16px; padding-bottom: 3px; }
-      .history { background: #faf8f5; color: #1a1a1a; font-family: 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif; }
-      .history svg { fill: #6b6560; transition: fill 0.2s; }
-      .history p { color: #5e5852; }
-      .history .go { color: #9e3a2f; font-weight: 700; border-bottom: 2px solid currentColor; }
-      .history:hover svg { fill: #9e3a2f; }
-      .history:focus-visible { outline: 3px solid #9e3a2f; outline-offset: -10px; }
-      .game { background: #1f3b38; color: #f3efe2; font-family: Galmuri11, 'Apple SD Gothic Neo', monospace; }
-      .game svg { fill: #7fb89a; shape-rendering: crispEdges; }
-      .game h2 { font-weight: 700; }
-      .game p { color: #b9cdbf; }
-      .game .go { color: #f2c14e; }
-      @media (max-width: 640px) {
-        body { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
-        h1 { top: 20px; left: 24px; transform: none; }
-        h1 span { width: auto; }
-        h1 span:last-child { color: #1a1a1a; }
-        .side { flex-direction: row; justify-content: flex-start; align-items: flex-end; gap: 22px; padding: 72px 24px 32px; text-align: left; }
-        .game { padding-top: 32px; }
-        .side svg { height: 170px; max-width: 38%; flex: none; }
+      .hero img {
+        position: absolute; inset: 37% 0 0; width: 100%; height: 63%;
+        object-fit: cover; object-position: 50% 78%;
+        -webkit-mask-image: linear-gradient(transparent, #000 34%);
+        mask-image: linear-gradient(transparent, #000 34%);
       }
-      @media (prefers-reduced-motion: reduce) { .history svg { transition: none; } }
+      .hero .title { position: relative; padding: clamp(32px, 5.5svh, 60px) 20px 0; }
+      h1 { font-size: clamp(50px, 11.5vw, 148px); font-weight: 700; line-height: 1; letter-spacing: -0.045em; }
+      .hero .title > p:not(.go) { margin-top: 16px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 500; }
+
+      .go { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
+      .go .btn { min-width: 156px; }
+
+      .btn {
+        display: inline-block; min-width: 148px; padding: 11px 24px;
+        border-radius: 6px; font-size: 15px; font-weight: 600; text-align: center;
+        background: var(--ink); color: #fff; transition: background 0.2s;
+      }
+      a.btn:hover { background: #3a3e44; }
+      .btn.red { background: var(--accent); }
+      a.btn.red:hover { background: #843026; }
+      .btn.light { background: #fff; color: var(--ink); }
+      a.btn.light:hover { background: #ececea; }
+      .btn.off { background: #e6e6e4; color: var(--soft); }
+
+      h2 { font-size: clamp(30px, 4.2vw, 50px); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; text-align: center; }
+      h3 { font-size: 24px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+      .wrap { max-width: var(--page); margin: 0 auto; padding: 0 24px; }
+      .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+      .pick { background: var(--ground); padding: 64px 0 80px; }
+      .pick .wrap { max-width: 1440px; padding: 0 48px; }
+      .pick h2 { font-size: 20px; letter-spacing: -0.01em; text-align: left; color: var(--soft); margin-bottom: 20px; }
+      .pick .pair { gap: 8px; }
+      .card { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r); background: #fff; }
+      .card header { padding: 36px 32px 28px; }
+      .card h3 { font-size: 32px; }
+      .card header p { color: var(--soft); margin-top: 2px; }
+      .card .shot { height: clamp(260px, 29vw, 420px); background: #0c0b0a; overflow: hidden; }
+      .card .shot > * { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+      .card:hover .shot > * { transform: scale(1.03); }
+      .card .shot img {
+        height: 100%; width: auto; margin: 0 auto;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent);
+      }
+      .card .shot svg { height: 100%; margin: 0 auto; padding: 36px 0; fill: #7fb89a; shape-rendering: crispEdges; }
+      .card .shot.game { background: #1f3b38; }
+      .card .text { display: flex; flex-direction: column; flex: 1; align-items: flex-start; padding: 28px 32px 36px; }
+      .card dl { display: flex; flex-wrap: wrap; gap: 14px 32px; margin-bottom: 26px; }
+      .card dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+      .card dt, .card .note { font-size: 14px; color: var(--soft); }
+      .card dd { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+      .card .note { margin-bottom: 26px; }
+      .card .note b { display: block; font-size: 21px; line-height: 1.35; letter-spacing: -0.02em; color: var(--ink); }
+      .card .btn { margin-top: auto; }
+
+      .visit { padding: 104px 0 96px; }
+      .visit h2 + p { margin: 12px 0 44px; text-align: center; font-size: 18px; color: var(--soft); }
+      figure img { width: 100%; height: clamp(280px, 38vw, 470px); object-fit: cover; border-radius: var(--r); }
+      figcaption { padding: 18px 20px 0; color: var(--soft); }
+      figcaption h3 { color: var(--ink); }
+      .more { margin-top: 40px; text-align: center; }
+
+      .paths { background: var(--ground); padding: 88px 0; }
+      .paths ul { list-style: none; padding: 0; margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .paths a { display: block; height: 100%; padding: 28px; border-radius: var(--r); background: #fff; transition: box-shadow 0.2s; }
+      .paths a:hover { box-shadow: 0 8px 28px rgb(23 25 28 / 0.12); }
+      .paths p { margin-top: 6px; color: var(--soft); }
+
+      footer { padding: 28px 24px; text-align: center; font-size: 14px; color: var(--soft); }
+
+      @media (max-width: 720px) {
+        .bar { padding: 0 16px; }
+        .bar a.map { display: none; }
+        .wrap { padding: 0 16px; }
+        .pair, .paths ul { grid-template-columns: 1fr; }
+        .go .btn { min-width: 0; flex: 1; max-width: 170px; padding: 11px 12px; }
+        .pick { padding: 40px 0 48px; }
+        .pick .wrap { padding: 0 16px; }
+        .card header { padding: 26px 24px 20px; }
+        .card h3 { font-size: 28px; }
+        .card .shot { height: 300px; }
+        .card .text { padding: 24px; }
+        .card dl { gap: 14px 28px; }
+        .card dd, .card .note b { font-size: 19px; }
+        .card .btn { width: 100%; }
+        .visit { padding: 72px 0; }
+        .visit .pair { gap: 40px; }
+        figure img { height: 112vw; }
+        figcaption { padding: 16px 4px 0; }
+        .paths { padding: 64px 0; }
+        .paths ul { gap: 10px; }
+        .paths a { padding: 22px 24px; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .card:hover .shot > * { transform: none; } }
     </style>
   </head>
   <body>
-    <h1 aria-label="toodle"><span aria-hidden="true">too</span><span aria-hidden="true">dle</span></h1>
-    <a class="side history" href="/history-blog/">
-      <svg viewBox="0 0 240 280" aria-hidden="true"><path d="M118 22h4v26h-4zM112 34h16v4h-16z"/><path d="M72 64q10-3 16-14h64q6 11 16 14v5h-96z"/><path d="M90 71h60v16h-60z"/><path d="M64 103q10-3 16-14h80q6 11 16 14v5h-112z"/><path d="M82 110h76v16h-76z"/><path d="M56 142q10-3 16-14h96q6 11 16 14v5h-128z"/><path d="M74 149h92v16h-92z"/><path d="M48 181q10-3 16-14h112q6 11 16 14v5h-144z"/><path d="M66 188h108v16h-108z"/><path d="M40 220q10-3 16-14h128q6 11 16 14v5h-160z"/><path d="M58 227h124v16h-124z"/><path d="M36 243h168v12H36zM26 257h188v18H26z"/></svg>
-      <div>
-        <h2>걷고 보다</h2>
-        <p>국가유산 답사기와 박물관 전시 관람기</p>
-        <span class="go">블로그 보기</span>
-      </div>
-    </a>
-    <section class="side game">
-      <svg viewBox="0 0 240 280" aria-hidden="true"><path d="M110 20h20v10h-20z"/><path d="M110 30h20v10h-20z"/><path d="M90 50h60v10h-60z"/><path d="M70 60h100v10h-100z"/><path d="M90 70h60v10h-60z"/><path d="M90 80h60v10h-60z"/><path d="M80 90h80v10h-80z"/><path d="M60 100h120v10h-120z"/><path d="M80 110h80v10h-80z"/><path d="M80 120h80v10h-80z"/><path d="M70 130h100v10h-100z"/><path d="M50 140h140v10h-140z"/><path d="M70 150h100v10h-100z"/><path d="M70 160h100v10h-100z"/><path d="M60 170h120v10h-120z"/><path d="M40 180h160v10h-160z"/><path d="M60 190h120v10h-120z"/><path d="M60 200h120v10h-120z"/><path d="M50 210h140v10h-140z"/><path d="M30 220h180v10h-180z"/><path d="M50 230h140v10h-140z"/><path d="M30 240h180v10h-180z"/><path d="M20 250h200v10h-200z"/><path d="M20 260h200v10h-200z"/></svg>
-      <div>
-        <h2>게임</h2>
-        <p>직접 만든 게임을 올릴 자리</p>
-        <span class="go">준비 중</span>
-      </div>
-    </section>
+    <header class="bar">
+      <a class="name" href="/">toodle.page</a>
+      <a href="#game">게임</a>
+      <a class="map" href="/history-blog/map/">답사 지도</a>
+      <a class="main" href="/history-blog/">블로그 보기</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <img src="/img/stairs.webp" width="897" height="673" alt="위에서 내려다본 리움미술관의 나선 계단" fetchpriority="high" />
+        <div class="title">
+          <h1>toodle.page</h1>
+          <p>직접 다녀온 곳, 직접 만든 게임</p>
+          <p class="go"><a class="btn red" href="/history-blog/">블로그 보기</a><a class="btn light" href="/history-blog/map/">답사 지도</a></p>
+        </div>
+      </section>
+
+      <section class="pick">
+        <div class="wrap">
+          <h2>둘러보기</h2>
+          <div class="pair">
+            <article class="card">
+              <header>
+                <h3>걷고 보다</h3>
+                <p>국가유산 답사기와 박물관 전시 관람기</p>
+              </header>
+              <div class="shot"><img src="/img/pagoda.webp" width="897" height="1196" alt="어두운 전시실에서 빛나는 금동탑" /></div>
+              <div class="text">
+                <dl>
+                  <div><dt>가는 방법</dt><dd>대중교통·자동차</dd></div>
+                  <div><dt>확인한 날짜와 함께</dt><dd>입장료·관람 시간</dd></div>
+                  <div><dt>이름으로 찾는 색인</dt><dd>국보·보물</dd></div>
+                </dl>
+                <a class="btn" href="/history-blog/">블로그 보기</a>
+              </div>
+            </article>
+            <article class="card" id="game">
+              <header>
+                <h3>게임</h3>
+                <p>직접 만든 게임을 올릴 자리</p>
+              </header>
+              <div class="shot game">
+                <svg viewBox="0 0 240 280" aria-hidden="true"><path d="M110 20h20v10h-20z"/><path d="M110 30h20v10h-20z"/><path d="M90 50h60v10h-60z"/><path d="M70 60h100v10h-100z"/><path d="M90 70h60v10h-60z"/><path d="M90 80h60v10h-60z"/><path d="M80 90h80v10h-80z"/><path d="M60 100h120v10h-120z"/><path d="M80 110h80v10h-80z"/><path d="M80 120h80v10h-80z"/><path d="M70 130h100v10h-100z"/><path d="M50 140h140v10h-140z"/><path d="M70 150h100v10h-100z"/><path d="M70 160h100v10h-100z"/><path d="M60 170h120v10h-120z"/><path d="M40 180h160v10h-160z"/><path d="M60 190h120v10h-120z"/><path d="M60 200h120v10h-120z"/><path d="M50 210h140v10h-140z"/><path d="M30 220h180v10h-180z"/><path d="M50 230h140v10h-140z"/><path d="M30 240h180v10h-180z"/><path d="M20 250h200v10h-200z"/><path d="M20 260h200v10h-200z"/></svg>
+              </div>
+              <div class="text">
+                <p class="note"><b>아직 올린 게임이 없습니다</b>완성되면 이 카드에서 바로 열 수 있습니다</p>
+                <span class="btn off">준비 중</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="visit">
+        <div class="wrap">
+          <h2>리움미술관에서 본 것</h2>
+          <p>서울 용산구, 2025년 9월 28일</p>
+          <div class="pair">
+            <figure>
+              <img src="/img/tiger.webp" width="770" height="1196" loading="lazy" alt="까치와 호랑이를 그린 호작도" />
+              <figcaption><h3>호작도</h3>특별전 「까치호랑이」에서 만난 그림</figcaption>
+            </figure>
+            <figure>
+              <img src="/img/tile.webp" width="897" height="1196" loading="lazy" alt="조명을 받은 청자 기와" />
+              <figcaption><h3>청자 기와</h3>4층 청자실에 있는, 청자로 구운 기와</figcaption>
+            </figure>
+          </div>
+          <p class="more"><a class="btn" href="/history-blog/posts/리움미술관2025-09-28s/">관람기 읽기</a></p>
+        </div>
+      </section>
+
+      <section class="paths">
+        <div class="wrap">
+          <h2>찾아보기</h2>
+          <ul>
+            <li><a href="/history-blog/map/"><h3>지도</h3><p>다녀온 곳을 지도에서 찾기</p></a></li>
+            <li><a href="/history-blog/heritage/"><h3>색인</h3><p>국보와 보물을 이름으로 찾기</p></a></li>
+            <li><a href="/history-blog/category/exhibition/"><h3>전시</h3><p>박물관과 미술관 관람기 모아 보기</p></a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer>toodle.page</footer>
   </body>
 </html>
