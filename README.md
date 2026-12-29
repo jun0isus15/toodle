@@ -1,4 +1,12 @@
-# 걷고 보다
+# toodle.page
 
-전국의 국가유산 답사기와 박물관 전시 관람기를 올리는 블로그입니다.
+| 주소 | 내용 | 파일 |
+|---|---|---|
+| `toodle.page/` | 메인 페이지 | `home/` |
+| `toodle.page/history-blog/` | 걷고 보다 — 국가유산 답사기와 전시 관람기 | `site/`, `content/` |
 
+`main` 에 올리면 GitHub Actions 가 둘을 함께 지어 공개합니다.
+
+- `npm run dev` — 블로그 미리보기 (http://localhost:4321/history-blog/)
+- `npm run studio` — 글쓰기 편집기 (이 컴퓨터에서만 열림)
+- `npm run build` — 전체 빌드와 검사

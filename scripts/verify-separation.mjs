@@ -29,7 +29,10 @@ const FORBIDDEN = [
 ];
 
 /** dist 에 반드시 있어야 하는 공개 페이지 */
-const REQUIRED = ['index.html', 'map/index.html', 'heritage/index.html', 'about/index.html', 'rss.xml'];
+const REQUIRED = [
+  'index.html', // 메인 페이지
+  ...['index.html', 'map/index.html', 'heritage/index.html', 'about/index.html', 'rss.xml'].map((f) => `history-blog/${f}`),
+];
 
 async function walk(dir) {
   const out = [];

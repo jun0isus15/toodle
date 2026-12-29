@@ -19,7 +19,9 @@ export default defineConfig({
   // 공개 영역은 site/ 안에만 있다
   srcDir: './site',
   publicDir: './public',
-  outDir: './dist',
+  // dist/ 맨 위는 메인 페이지(home/)가 쓰고, 블로그는 그 아래로 들어간다
+  outDir: './dist/history-blog',
+  base: SITE.base,
 
   // 도메인을 구입하면 site/consts.ts 의 SITE.url 한 줄만 바꾸면
   // 사이트맵·RSS·OG 태그·정규 URL 이 모두 따라갑니다.

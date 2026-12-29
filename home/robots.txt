@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://toodle.page/history-blog/sitemap-index.xml

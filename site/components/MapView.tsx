@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type * as LeafletTypes from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { MapPin } from '../lib/types';
+import { withBase } from '../consts';
 
 interface Props {
   pins: MapPin[];
@@ -35,12 +36,12 @@ const escapeHtml = (s: string) =>
 function popupHtml(pin: MapPin) {
   const meta = [pin.heritageType, pin.era, pin.museum, pin.region].filter(Boolean).map(escapeHtml).join(' · ');
   const img = pin.cover
-    ? `<img src="${escapeHtml(pin.cover)}" alt="" style="width:100%;height:92px;object-fit:cover;border-radius:3px;margin-bottom:6px" loading="lazy">`
+    ? `<img src="${escapeHtml(withBase(pin.cover))}" alt="" style="width:100%;height:92px;object-fit:cover;border-radius:3px;margin-bottom:6px" loading="lazy">`
     : '';
   const ended = pin.ended ? '<span style="color:#9a938c">· 종료된 전시</span>' : '';
   return `<div style="width:190px;line-height:1.5">
     ${img}
-    <a href="/posts/${encodeURIComponent(pin.slug)}/" style="font-weight:700;text-decoration:none;display:block">${escapeHtml(pin.title)}</a>
+    <a href="${withBase(`/posts/${encodeURIComponent(pin.slug)}/`)}" style="font-weight:700;text-decoration:none;display:block">${escapeHtml(pin.title)}</a>
     <div style="font-size:11px;opacity:.7;margin-top:3px">${meta} ${ended}</div>
   </div>`;
 }

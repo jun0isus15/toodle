@@ -2,7 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import ExhibitionBadge from './ExhibitionBadge.astro';
 import { formatShort, isEnded, type Post } from '../lib/posts';
-import { categoryByName } from '../consts';
+import { categoryByName, withBase } from '../consts';
 
 interface Props {
   post: Post;
@@ -27,12 +27,12 @@ const meta = [
     faded && 'opacity-65 hover:opacity-100 transition-opacity',
   ]}
 >
-  <a href={`/posts/${post.id}/`} class="block no-underline">
+  <a href={withBase(`/posts/${post.id}/`)} class="block no-underline">
     <div class:list={['flex gap-4', featured ? 'flex-col' : 'flex-row-reverse']}>
       {
         d.cover && (
           <img
-            src={d.cover}
+            src={withBase(d.cover)}
             alt={d.coverAlt ?? ''}
             loading="lazy"
             decoding="async"

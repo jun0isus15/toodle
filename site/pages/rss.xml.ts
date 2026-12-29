@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { getPosts } from '../lib/posts';
-import { SITE } from '../consts';
+import { SITE, withBase } from '../consts';
 
 export async function GET(context: APIContext) {
   const posts = await getPosts();
@@ -14,7 +14,7 @@ export async function GET(context: APIContext) {
       title: p.data.title,
       description: p.data.description ?? '',
       pubDate: p.data.date,
-      link: `/posts/${encodeURIComponent(p.id)}/`,
+      link: withBase(`/posts/${encodeURIComponent(p.id)}/`),
       categories: [p.data.category, ...p.data.tags],
     })),
   });

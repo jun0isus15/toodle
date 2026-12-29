@@ -7,10 +7,24 @@ export const SITE = {
   tagline: '전국의 국가유산과 박물관 전시를 찾아다닌 기록',
   description:
     '전국의 국가유산 답사기와 박물관 전시 관람기. 지하철과 자동차로 가는 방법, 입장료와 관람 시간까지 정리합니다.',
-  url: 'https://kennethjaychoi-stack.github.io',
+  url: 'https://toodle.page',
+  /** 블로그가 놓이는 자리. 주소가 toodle.page/history-blog/ 가 된다. */
+  base: '/history-blog',
   locale: 'ko-KR',
   author: 'Kenneth',
 } as const;
+
+/**
+ * '/map/' 처럼 적은 블로그 안 주소 앞에 base 를 붙인다.
+ * 글과 사진 경로는 파일에 '/images/...' 그대로 두고, 화면에 낼 때만 붙인다.
+ * 그래야 편집기와 글 파일이 블로그가 놓인 자리를 몰라도 된다.
+ */
+export const withBase = (path: string) =>
+  path.startsWith('/') && !path.startsWith('//') ? SITE.base + path : path;
+
+/** 본문 HTML 안의 사진과 링크에도 같은 일을 한다. */
+export const htmlWithBase = (html: string) =>
+  html.replace(/(\s(?:src|href)=")(\/(?!\/)[^"]*)/g, (_, attr, path) => attr + withBase(path));
 
 export const CATEGORIES = [
   { slug: 'dapsa', name: '답사기', icon: 'fa6-solid:landmark', description: '국가유산 답사 기록' },

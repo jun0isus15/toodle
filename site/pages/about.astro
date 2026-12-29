@@ -2,7 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
 import { getPosts } from '../lib/posts';
-import { SITE } from '../consts';
+import { SITE, withBase } from '../consts';
 
 const posts = await getPosts();
 const regions = new Set(posts.map((p) => p.data.location?.region.do).filter(Boolean));
@@ -42,14 +42,14 @@ const regions = new Set(posts.map((p) => p.data.location?.region.do).filter(Bool
 
   <div class="mt-10 flex flex-wrap gap-3">
     <a
-      href="/map/"
+      href={withBase('/map/')}
       class="inline-flex items-center gap-2 text-sm border border-rule rounded px-3.5 py-2 hover:border-accent hover:text-accent transition-colors no-underline"
     >
       <Icon name="fa6-solid:map-location-dot" class="w-3.5 h-3.5" />
       답사 지도 보기
     </a>
     <a
-      href="/rss.xml"
+      href={withBase('/rss.xml')}
       class="inline-flex items-center gap-2 text-sm border border-rule rounded px-3.5 py-2 hover:border-accent hover:text-accent transition-colors no-underline"
     >
       <Icon name="fa6-solid:rss" class="w-3.5 h-3.5" />

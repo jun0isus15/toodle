@@ -1,5 +1,5 @@
 {
-  "name": "heritage-blog",
+  "name": "toodle",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "studio": "vite --config studio/vite.config.mjs",
     "build": "astro build",
-    "postbuild": "node scripts/verify-separation.mjs",
+    "prebuild": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
+    "postbuild": "node scripts/add-home.mjs && node scripts/verify-separation.mjs && node scripts/check-links.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "verify": "node scripts/verify-separation.mjs",

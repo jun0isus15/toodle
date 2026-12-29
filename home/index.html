@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>toodle — 답사기와 게임</title>
+    <meta name="description" content="국가유산을 찾아다닌 기록과 직접 만든 게임이 있는 곳." />
+    <link rel="canonical" href="https://toodle.page/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="toodle" />
+    <meta property="og:description" content="국가유산을 찾아다닌 기록과 직접 만든 게임이 있는 곳." />
+    <meta property="og:url" content="https://toodle.page/" />
+    <meta property="og:locale" content="ko_KR" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        min-height: 100dvh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        position: relative;
+        word-break: keep-all;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1 {
+        position: absolute;
+        top: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        font: 700 26px/1 Galmuri11, monospace;
+        z-index: 1;
+      }
+      /* 이름의 앞 절반은 답사 쪽, 뒤 절반은 게임 쪽에 걸친다 */
+      h1 span { width: 60px; }
+      h1 span:first-child { font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 30px; text-align: right; color: #1a1a1a; }
+      h1 span:last-child { color: #f3efe2; padding: 3px 0 0 1px; }
+      .side {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 36px;
+        padding: 96px 28px 56px;
+        text-align: center;
+        color: inherit;
+        text-decoration: none;
+      }
+      .side svg { height: min(44vh, 380px); width: auto; max-width: 80%; }
+      h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.25; }
+      .side p { margin-top: 10px; font-size: 16px; line-height: 1.7; }
+      .go { display: inline-block; margin-top: 20px; font-size: 16px; padding-bottom: 3px; }
+      .history { background: #faf8f5; color: #1a1a1a; font-family: 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif; }
+      .history svg { fill: #6b6560; transition: fill 0.2s; }
+      .history p { color: #5e5852; }
+      .history .go { color: #9e3a2f; font-weight: 700; border-bottom: 2px solid currentColor; }
+      .history:hover svg { fill: #9e3a2f; }
+      .history:focus-visible { outline: 3px solid #9e3a2f; outline-offset: -10px; }
+      .game { background: #1f3b38; color: #f3efe2; font-family: Galmuri11, 'Apple SD Gothic Neo', monospace; }
+      .game svg { fill: #7fb89a; shape-rendering: crispEdges; }
+      .game h2 { font-weight: 700; }
+      .game p { color: #b9cdbf; }
+      .game .go { color: #f2c14e; }
+      @media (max-width: 640px) {
+        body { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+        h1 { top: 20px; left: 24px; transform: none; }
+        h1 span { width: auto; }
+        h1 span:last-child { color: #1a1a1a; }
+        .side { flex-direction: row; justify-content: flex-start; align-items: flex-end; gap: 22px; padding: 72px 24px 32px; text-align: left; }
+        .game { padding-top: 32px; }
+        .side svg { height: 170px; max-width: 38%; flex: none; }
+      }
+      @media (prefers-reduced-motion: reduce) { .history svg { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <h1 aria-label="toodle"><span aria-hidden="true">too</span><span aria-hidden="true">dle</span></h1>
+    <a class="side history" href="/history-blog/">
+      <svg viewBox="0 0 240 280" aria-hidden="true"><path d="M118 22h4v26h-4zM112 34h16v4h-16z"/><path d="M72 64q10-3 16-14h64q6 11 16 14v5h-96z"/><path d="M90 71h60v16h-60z"/><path d="M64 103q10-3 16-14h80q6 11 16 14v5h-112z"/><path d="M82 110h76v16h-76z"/><path d="M56 142q10-3 16-14h96q6 11 16 14v5h-128z"/><path d="M74 149h92v16h-92z"/><path d="M48 181q10-3 16-14h112q6 11 16 14v5h-144z"/><path d="M66 188h108v16h-108z"/><path d="M40 220q10-3 16-14h128q6 11 16 14v5h-160z"/><path d="M58 227h124v16h-124z"/><path d="M36 243h168v12H36zM26 257h188v18H26z"/></svg>
+      <div>
+        <h2>걷고 보다</h2>
+        <p>국가유산 답사기와 박물관 전시 관람기</p>
+        <span class="go">블로그 보기</span>
+      </div>
+    </a>
+    <section class="side game">
+      <svg viewBox="0 0 240 280" aria-hidden="true"><path d="M110 20h20v10h-20z"/><path d="M110 30h20v10h-20z"/><path d="M90 50h60v10h-60z"/><path d="M70 60h100v10h-100z"/><path d="M90 70h60v10h-60z"/><path d="M90 80h60v10h-60z"/><path d="M80 90h80v10h-80z"/><path d="M60 100h120v10h-120z"/><path d="M80 110h80v10h-80z"/><path d="M80 120h80v10h-80z"/><path d="M70 130h100v10h-100z"/><path d="M50 140h140v10h-140z"/><path d="M70 150h100v10h-100z"/><path d="M70 160h100v10h-100z"/><path d="M60 170h120v10h-120z"/><path d="M40 180h160v10h-160z"/><path d="M60 190h120v10h-120z"/><path d="M60 200h120v10h-120z"/><path d="M50 210h140v10h-140z"/><path d="M30 220h180v10h-180z"/><path d="M50 230h140v10h-140z"/><path d="M30 240h180v10h-180z"/><path d="M20 250h200v10h-200z"/><path d="M20 260h200v10h-200z"/></svg>
+      <div>
+        <h2>게임</h2>
+        <p>직접 만든 게임을 올릴 자리</p>
+        <span class="go">준비 중</span>
+      </div>
+    </section>
+  </body>
+</html>

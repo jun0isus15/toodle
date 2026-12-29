@@ -3,6 +3,7 @@ import { Icon } from 'astro-icon/components';
 import Base from '../../layouts/Base.astro';
 import ExhibitionBadge from '../../components/ExhibitionBadge.astro';
 import { getPosts, type Post } from '../../lib/posts';
+import { withBase } from '../../consts';
 
 const posts = await getPosts();
 
@@ -65,7 +66,7 @@ const sections = [
                 <ul class="mt-1.5 space-y-1">
                   {items.map((p) => (
                     <li class="text-sm">
-                      <a href={`/posts/${p.id}/`} class="hover:text-accent transition-colors">
+                      <a href={withBase(`/posts/${p.id}/`)} class="hover:text-accent transition-colors">
                         {p.data.title}
                       </a>
                       <ExhibitionBadge post={p} />

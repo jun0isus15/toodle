@@ -1,5 +1,5 @@
 ---
-import { SITE, CATEGORIES } from '../consts';
+import { SITE, CATEGORIES, withBase } from '../consts';
 const year = new Date().getFullYear();
 ---
 
@@ -12,14 +12,14 @@ const year = new Date().getFullYear();
       </div>
 
       <nav class="flex flex-col gap-1.5" aria-label="카테고리">
-        {CATEGORIES.map((c) => <a href={`/category/${c.slug}/`} class="hover:text-accent">{c.name}</a>)}
+        {CATEGORIES.map((c) => <a href={withBase(`/category/${c.slug}/`)} class="hover:text-accent">{c.name}</a>)}
       </nav>
 
       <nav class="flex flex-col gap-1.5" aria-label="기타">
-        <a href="/map/" class="hover:text-accent">답사 지도</a>
-        <a href="/heritage/" class="hover:text-accent">국가유산 색인</a>
-        <a href="/about/" class="hover:text-accent">소개</a>
-        <a href="/rss.xml" class="hover:text-accent">RSS</a>
+        <a href={withBase('/map/')} class="hover:text-accent">답사 지도</a>
+        <a href={withBase('/heritage/')} class="hover:text-accent">국가유산 색인</a>
+        <a href={withBase('/about/')} class="hover:text-accent">소개</a>
+        <a href={withBase('/rss.xml')} class="hover:text-accent">RSS</a>
       </nav>
     </div>
 

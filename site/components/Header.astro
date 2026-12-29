@@ -1,21 +1,21 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { SITE, CATEGORIES } from '../consts';
+import { SITE, CATEGORIES, withBase } from '../consts';
 
 const path = Astro.url.pathname;
 const isActive = (href: string) => path === href || path.startsWith(href);
 
 const nav = [
-  { href: '/map/', label: '지도', icon: 'fa6-solid:map-location-dot' },
-  { href: '/heritage/', label: '색인', icon: 'fa6-solid:list-ul' },
-  { href: '/about/', label: '소개', icon: 'fa6-solid:feather' },
+  { href: withBase('/map/'), label: '지도', icon: 'fa6-solid:map-location-dot' },
+  { href: withBase('/heritage/'), label: '색인', icon: 'fa6-solid:list-ul' },
+  { href: withBase('/about/'), label: '소개', icon: 'fa6-solid:feather' },
 ];
 ---
 
 <header class="border-b border-rule sticky top-0 z-40 bg-paper/85 backdrop-blur-sm">
   <div class="max-w-6xl mx-auto px-5">
     <div class="flex items-center justify-between h-16 gap-4">
-      <a href="/" class="flex items-baseline gap-2 shrink-0 no-underline">
+      <a href={withBase('/')} class="flex items-baseline gap-2 shrink-0 no-underline">
         <span class="font-serif text-xl font-extrabold tracking-tight">{SITE.title}</span>
         <span class="hidden sm:inline text-xs text-ink-faint">{SITE.tagline}</span>
       </a>
@@ -52,10 +52,10 @@ const nav = [
       {
         CATEGORIES.map((c) => (
           <a
-            href={`/category/${c.slug}/`}
+            href={withBase(`/category/${c.slug}/`)}
             class:list={[
               'px-3 py-2 text-sm whitespace-nowrap border-b-2 flex items-center gap-1.5 transition-colors',
-              path === `/category/${c.slug}/`
+              path === withBase(`/category/${c.slug}/`)
                 ? 'border-accent text-accent font-bold'
                 : 'border-transparent text-ink-soft hover:text-ink',
             ]}

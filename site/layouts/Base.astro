@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE } from '../consts';
+import { SITE, withBase } from '../consts';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -30,7 +30,7 @@ const {
 
 const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href;
-const ogImage = image ? new URL(image, Astro.site ?? SITE.url).href : undefined;
+const ogImage = image ? new URL(withBase(image), Astro.site ?? SITE.url).href : undefined;
 ---
 
 <!doctype html>
@@ -41,8 +41,8 @@ const ogImage = image ? new URL(image, Astro.site ?? SITE.url).href : undefined;
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={withBase('/rss.xml')} />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title ?? SITE.title} />

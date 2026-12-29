@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import MapView from '../components/MapView.tsx';
 import { getPosts, toPin } from '../lib/posts';
-import { SITE } from '../consts';
+import { SITE, withBase } from '../consts';
 
 const posts = await getPosts();
 const [featured, ...rest] = posts;
@@ -41,7 +41,7 @@ const stats = [
       <section class="mt-10">
         <div class="flex items-baseline justify-between mb-3">
           <h2 class="font-serif text-xl font-bold">다녀온 곳</h2>
-          <a href="/map/" class="text-sm text-accent hover:underline">전체 지도 →</a>
+          <a href={withBase('/map/')} class="text-sm text-accent hover:underline">전체 지도 →</a>
         </div>
         {/* 스크롤로 보일 때만 불러온다 — 지도 JS 가 첫 화면 속도를 깎지 않게 */}
         <MapView pins={pins} height={340} client:visible />
