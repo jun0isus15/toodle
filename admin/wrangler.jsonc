@@ -6,8 +6,12 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
 
-  // 들어오는 문은 이 주소 하나뿐이다. 기본 주소와 미리보기 주소는 만들지 않는다.
-  "routes": [{ "pattern": "admin.toodle.page", "custom_domain": true }],
+  // 편집기 주소는 writer 다. admin 은 사이트 관리 화면이 생기면 그쪽으로 넘기고 여기서 뺀다.
+  // 기본 주소와 미리보기 주소는 만들지 않는다.
+  "routes": [
+    { "pattern": "writer.toodle.page", "custom_domain": true },
+    { "pattern": "admin.toodle.page", "custom_domain": true }
+  ],
   "workers_dev": false,
   "preview_urls": false,
 

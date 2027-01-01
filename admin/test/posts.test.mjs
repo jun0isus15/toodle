@@ -7,7 +7,7 @@ import { fakeAccess, fakeGitHub, startAdmin } from './world.mjs';
 let gh, access, admin, head;
 before(async () => {
   gh = await fakeGitHub(); access = await fakeAccess(); admin = await startAdmin({ gh, access });
-  head = { 'cf-access-jwt-assertion': await access.ticket(), origin: 'http://admin.toodle.page' };
+  head = { 'cf-access-jwt-assertion': await access.ticket(), origin: 'http://writer.toodle.page' };
 });
 after(async () => { await admin?.close(); gh?.close(); access?.close(); });
 

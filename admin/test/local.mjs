@@ -14,7 +14,7 @@ const { port } = new URL(admin.url);
 // Cloudflare Access 가 하는 일을 흉내 낸다: 로그인한 사람의 표를 붙여 넘긴다.
 http.createServer(async (req, res) => {
   const headers = { ...req.headers, 'cf-access-jwt-assertion': await access.ticket() };
-  if (headers.origin === `http://127.0.0.1:${PORT}` || headers.origin === `http://localhost:${PORT}`) headers.origin = 'http://admin.toodle.page';
+  if (headers.origin === `http://127.0.0.1:${PORT}` || headers.origin === `http://localhost:${PORT}`) headers.origin = 'http://writer.toodle.page';
   const up = http.request({ host: '127.0.0.1', port, path: req.url, method: req.method, headers }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
   up.on('error', () => { res.writeHead(502); res.end(); });
   req.pipe(up);
