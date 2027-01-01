@@ -70,6 +70,12 @@ const posts = defineCollection({
           type: z.enum(HERITAGE_TYPES).optional(),
           era: z.enum(ERAS).optional(),
           unesco: z.boolean().default(false),
+          /** 글의 대표 지역과 다른 시·도에서 봤을 때만 적는다. (예: 대구 여행 중 들른 충주) */
+          region: z.string().optional(),
+          /** 전시가 여러 곳일 때 어느 박물관의 유물인지. 비우면 첫 번째 전시의 박물관. */
+          museum: z.string().optional(),
+          /** 전시 글에 적었지만 박물관 밖에서 본 유산. 박물관별 색인에서 뺀다. */
+          outside: z.boolean().optional(),
         }),
       )
       .optional(),
