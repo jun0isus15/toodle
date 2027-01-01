@@ -26,6 +26,8 @@ const FORBIDDEN = [
   { needle: '/api/comments/pending', why: '검토 대기 댓글 API' },
   { needle: 'CommentQueue', why: '편집기 댓글 검토 화면' },
   { needle: '/api/comments/published', why: '올라간 댓글 목록 API' },
+  { needle: '/api/stage', why: '온라인 admin 공개 API' },
+  { needle: '/api/restore', why: '온라인 admin 휴지통 API' },
 ];
 
 /** dist 에 반드시 있어야 하는 공개 페이지 */

@@ -1,0 +1,28 @@
+{
+  // 온라인 admin. 공개 사이트(dist/)와는 완전히 따로 배포됩니다.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "toodle-admin",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // 들어오는 문은 이 주소 하나뿐이다. 기본 주소와 미리보기 주소는 만들지 않는다.
+  "routes": [{ "pattern": "admin.toodle.page", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // 화면 파일도 로그인 검사를 통과해야 나간다.
+  "assets": { "directory": "build", "binding": "ASSETS", "run_worker_first": true },
+
+  // 초안·휴지통·아직 공개하지 않은 사진
+  "d1_databases": [{ "binding": "DB", "database_name": "toodle-admin", "database_id": "d47bab9e-75f5-463f-b45e-079aeb1ae90f" }],
+
+  "vars": { "REPO": "jun0isus15/toodle", "BRANCH": "main", "COMMIT_NAME": "jun0isus15", "COMMIT_EMAIL": "261586533+jun0isus15@users.noreply.github.com" }
+
+  // 아래 네 가지는 저장소에 적지 않고 `wrangler secret put <이름>` 으로 넣는다.
+  // 하나라도 없으면 admin 은 아무에게도 열리지 않는다.
+  //   TEAM_DOMAIN    https://<팀 이름>.cloudflareaccess.com
+  //   POLICY_AUD     Access 애플리케이션의 AUD 태그
+  //   ALLOWED_EMAIL  들어올 수 있는 이메일 하나
+  //   GITHUB_TOKEN   toodle 저장소의 Contents 읽기·쓰기만 되는 토큰
+}

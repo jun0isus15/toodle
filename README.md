@@ -11,4 +11,5 @@
 
 - `npm run dev` — 블로그 미리보기 (http://localhost:4321/history-blog/)
 - `npm run studio` — 글쓰기 편집기 (이 컴퓨터에서만 열림)
+- `admin/` — 같은 편집기의 온라인판 (`admin.toodle.page`, 나만 로그인). 설정은 [admin/README.md](admin/README.md)
 - `npm run build` — 전체 빌드와 검사
