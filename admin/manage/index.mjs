@@ -13,7 +13,27 @@ const LIST = 'content/games.json';
 const MAX_IMAGE = 1_450_000;
 const gamePage = (slug) => `home/games/${slug}/index.html`;
 
+/** 기간 안의 집계. country 를 주면 그 나라만. 나라 목록은 언제나 전체를 준다. */
+async function stats({ url, env }) {
+  const days = Number(url.searchParams.get('days'));
+  if (![1, 7, 30, 90, 365].includes(days)) throw new BadRequest('잘못된 기간입니다.');
+  const country = url.searchParams.get('country');
+  const since = new Date(Date.now() + 9 * 3600_000 - (days - 1) * 86400_000).toISOString().slice(0, 10);
+  const by = (column, where = '', ...values) =>
+    env.STATS.prepare(`SELECT ${column} AS k, event, SUM(n) AS n FROM hits WHERE day >= ? ${where} GROUP BY k, event`).bind(since, ...values);
+  const only = country === null ? [] : ['AND country = ?', country];
+  const [countries, paths, hours, sources, devices, titles] = await env.STATS.batch([
+    by('country'), by('path', ...only), by('hour', ...only), by('source', ...only), by('device', ...only),
+    env.STATS.prepare('SELECT path, title FROM pages'),
+  ]);
+  return json({
+    countries: countries.results, paths: paths.results, hours: hours.results, sources: sources.results, devices: devices.results,
+    titles: Object.fromEntries(titles.results.map((t) => [t.path, t.title])),
+  });
+}
+
 const routes = {
+  'GET /api/stats': stats,
   'GET /api/posts': postRoutes['GET /api/posts'],
   'GET /api/post': postRoutes['GET /api/post'],
   'GET /api/deploy': postRoutes['GET /api/deploy'],

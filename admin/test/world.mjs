@@ -118,21 +118,32 @@ export async function fakeAccess() {
   return { issuer, ticket, close: () => server.close() };
 }
 
-/** at 은 켤 서버의 폴더. 없으면 편집기, 'manage' 면 관리 화면. */
-export async function startAdmin({ gh, access, omit = [], at = '' }) {
+/**
+ * at 은 켤 서버의 폴더. 없으면 편집기, 'manage' 면 관리 화면, 'count' 면 방문 집계.
+ * dir 을 주면 다른 서버와 같은 데이터베이스를 쓴다. sql 은 집계에 미리 넣을 내용.
+ */
+export async function startAdmin({ gh, access, omit = [], at = '', dir: shared, sql = '', vars: more = {} }) {
   const cwd = path.join(ADMIN, at);
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'toodle-admin-'));
+  const dir = shared ?? (await mkdtemp(path.join(os.tmpdir(), 'toodle-admin-')));
   const vars = {
     TEAM_DOMAIN: access.issuer, POLICY_AUD: AUD, ALLOWED_EMAIL: ME,
-    GITHUB_TOKEN: 'test-token', GITHUB_API: `http://127.0.0.1:${gh.port}`,
+    GITHUB_TOKEN: 'test-token', GITHUB_API: `http://127.0.0.1:${gh.port}`, ...more,
   };
   for (const k of omit) delete vars[k];
-  const envFile = path.join(dir, 'env');
+  const envFile = path.join(dir, `env-${at}`);
   await writeFile(envFile, Object.entries(vars).map(([k, v]) => `${k}=${v}\n`).join(''));
   const env = { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1' };
 
-  const made = spawnSync(WRANGLER, ['d1', 'execute', 'toodle-admin', '--local', '--persist-to', dir, '--file', path.join(ADMIN, 'schema.sql')], { cwd, env, encoding: 'utf8' });
-  if (made.status) throw new Error(made.stdout + made.stderr);
+  const fill = (name, file) => {
+    const made = spawnSync(WRANGLER, ['d1', 'execute', name, '--local', '--persist-to', dir, '--file', file], { cwd, env, encoding: 'utf8' });
+    if (made.status) throw new Error(made.stdout + made.stderr);
+  };
+  if (at !== 'count') fill('toodle-admin', path.join(ADMIN, 'schema.sql'));
+  if (at === 'manage') {
+    const file = path.join(dir, 'stats.sql');
+    await writeFile(file, (await readFile(path.join(ADMIN, 'count/schema.sql'), 'utf8')) + sql);
+    fill('toodle-stats', file);
+  }
 
   const port = await freePort();
   const child = spawn(WRANGLER, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', String(await freePort()), '--persist-to', dir, '--env-file', envFile, '--show-interactive-dev-session=false'], { cwd, env });
@@ -147,7 +158,7 @@ export async function startAdmin({ gh, access, omit = [], at = '' }) {
     await new Promise((r) => setTimeout(r, 200));
   }
   return {
-    url, log: () => log,
-    close: async () => { const gone = new Promise((r) => child.once('exit', r)); child.kill(); await gone; await rm(dir, { recursive: true, force: true }); },
+    url, dir, log: () => log,
+    close: async () => { const gone = new Promise((r) => child.once('exit', r)); child.kill(); await gone; if (!shared) await rm(dir, { recursive: true, force: true }); },
   };
 }

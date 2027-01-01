@@ -9,7 +9,36 @@ const at = process.argv[2] ?? '';
 const PORT = at ? 4331 : 4330;
 const gh = await fakeGitHub();
 const access = await fakeAccess();
-const admin = await startAdmin({ gh, access, at });
+
+/** 통계 화면을 채울 지어낸 숫자. 진짜 방문이 아니다. */
+async function madeUpStats() {
+  const rows = [];
+  const titles = [];
+  const paths = ['/games/voyage-marble/', '/games/watercraft/'];
+  for (const { raw } of [...gh.files()].filter(([f]) => f.startsWith('content/posts/')).slice(0, 6).map(([f]) => ({ raw: gh.text(f) }))) {
+    const title = raw.match(/^title: *['"]?(.+?)['"]?$/m)?.[1] ?? '제목';
+    const path = `/history-blog/posts/example-${titles.length}/`;
+    paths.push(path);
+    titles.push(`('${path}', '${title.replaceAll("'", "''")}')`);
+  }
+  const countries = [['KR', 9], ['JP', 4], ['US', 3], ['TW', 1]];
+  const froms = ['', 'google.com', 'search.naver.com', 'kakaotalk', 'youtube.com'];
+  for (let ago = 0; ago < 30; ago++) {
+    const day = new Date(Date.now() + 9 * 3600_000 - ago * 86400_000).toISOString().slice(0, 10);
+    countries.forEach(([country, size], c) => {
+      const hour = [21, 12, 8, 16][(ago + c) % 4];
+      const device = (ago + c) % 3 ? 'mobile' : 'pc';
+      rows.push([day, hour, 'visit', '', country, froms[(ago + c) % 5], device, size]);
+      const path = paths[(ago * 3 + c) % paths.length];
+      for (const [event, part] of [['open', 1], ['s30', 0.8], ['start', 0.7], ['s60', 0.6], ['s180', 0.4], ['done', 0.3], ['s600', 0.1]]) {
+        const n = Math.round(size * part);
+        if (n) rows.push([day, hour, event, path, country, '', device, n]);
+      }
+    });
+  }
+  return `INSERT INTO pages VALUES ${titles.join(',')}; INSERT INTO hits VALUES ${rows.map((r) => `(${r.map((v) => (typeof v === 'number' ? v : `'${v}'`)).join(',')})`).join(',')};`;
+}
+const admin = await startAdmin({ gh, access, at, sql: at ? await madeUpStats() : '' });
 const { port } = new URL(admin.url);
 
 // Cloudflare Access 가 하는 일을 흉내 낸다: 로그인한 사람의 표를 붙여 넘긴다.

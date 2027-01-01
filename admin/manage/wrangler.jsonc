@@ -13,7 +13,11 @@
   "assets": { "directory": "build", "binding": "ASSETS", "run_worker_first": true },
 
   // 편집기와 같은 저장소. 글 목록의 초고를 읽고, 내린 글을 초고로 넣는다.
-  "d1_databases": [{ "binding": "DB", "database_name": "toodle-admin", "database_id": "d47bab9e-75f5-463f-b45e-079aeb1ae90f" }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "toodle-admin", "database_id": "d47bab9e-75f5-463f-b45e-079aeb1ae90f" },
+    // 방문 집계. 쓰는 일은 ../count/ 가 한다.
+    { "binding": "STATS", "database_name": "toodle-stats", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
 
   "vars": { "REPO": "jun0isus15/toodle", "BRANCH": "main", "COMMIT_NAME": "jun0isus15", "COMMIT_EMAIL": "261586533+jun0isus15@users.noreply.github.com" }
 

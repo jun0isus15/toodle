@@ -24,4 +24,5 @@ admin/build/
 admin/manage/build/
 admin/.wrangler/
 admin/manage/.wrangler/
+admin/count/.wrangler/
 admin/.dev.vars*

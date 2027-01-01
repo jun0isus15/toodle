@@ -11,7 +11,7 @@ function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k in el) el[k] = v;
+    else if (k in el && k !== 'style') el[k] = v;
     else el.setAttribute(k, v);
   }
   el.append(...children.flat().filter((c) => c !== null && c !== false));
@@ -66,12 +66,16 @@ async function watch(sha, what) {
 const DEPLOY = { done: '정상', running: '반영하는 중', failed: '실패', waiting: '기록 없음' };
 
 pages.home = async () => {
-  const [{ posts }, { games }, deploy] = await Promise.all([api('/api/posts'), api('/api/games'), api('/api/last-deploy')]);
+  const [{ posts }, { games }, deploy, today] = await Promise.all([
+    api('/api/posts'), api('/api/games'), api('/api/last-deploy'),
+    api('/api/stats?days=1').catch(() => null), // 통계가 안 되더라도 나머지는 보여야 한다
+  ]);
   const live = posts.filter((p) => !p.draft);
   const shown = games.filter((g) => !g.hidden);
   return [
     h('h1', {}, '홈'),
     h('dl', { className: 'sums' },
+      h('div', {}, h('dt', {}, '오늘 방문'), h('dd', {}, today ? `${num(total(today.devices, 'visit'))}회` : '확인 안 됨'), h('p', {}, h('a', { href: '#stats' }, '통계 보기'))),
       h('div', {}, h('dt', {}, '공개 글'), h('dd', {}, `${live.length}편`), h('p', {}, `초고 ${posts.length - live.length}편`)),
       h('div', {}, h('dt', {}, '공개 게임'), h('dd', {}, `${shown.length}개`), h('p', {}, `숨긴 게임 ${games.length - shown.length}개`)),
       h('div', { className: deploy.state === 'failed' ? 'bad' : '' },
@@ -231,6 +235,87 @@ pages.games = async () => {
     list,
     h('section', {}, h('h2', {}, '새 게임 카드'), add),
     bar,
+  ];
+};
+
+/* ---------- 통계 ---------- */
+const num = (n) => n.toLocaleString('ko-KR');
+const total = (rows, event) => rows.reduce((sum, r) => sum + (r.event === event ? r.n : 0), 0);
+const rate = (n, of) => (of ? `${num(n)} (${Math.round((n / of) * 100)}%)` : num(n));
+
+/** [{k, event, n}] 을 이름마다 한 줄로 모은다. 이름이 같아지는 줄은 합친다. */
+function gather(rows, name) {
+  const out = new Map();
+  for (const { k, event, n } of rows) {
+    const label = name(k);
+    const line = out.get(label) ?? { label, visit: 0, open: 0, start: 0, done: 0, s30: 0, s60: 0, s180: 0, s600: 0 };
+    line[event] += n;
+    out.set(label, line);
+  }
+  return [...out.values()];
+}
+
+const region = new Intl.DisplayNames(['ko'], { type: 'region' });
+const country = (code) => (/^[A-Z]{2}$/.test(code) && code !== 'XX' ? region.of(code) : '알 수 없음');
+const DEVICES = { pc: 'PC', mobile: '휴대폰', tablet: '태블릿' };
+const SOURCES = [
+  [/^$/, '직접 방문·알 수 없음'], [/(^|\.)google\./, 'Google'], [/^(.+\.)?search\.naver\.com$/, '네이버 검색'], [/(^|\.)naver\.com$/, '네이버'],
+  [/(^|\.)daum\.net$/, '다음'], [/(^|\.)bing\.com$/, 'Bing'], [/(^|\.)(youtube\.com|youtu\.be)$|^youtube$/, '유튜브'],
+  [/kakao/, '카카오톡'], [/instagram/, '인스타그램'], [/facebook/, '페이스북'], [/^(t\.co|x\.com|twitter.*)$/, 'X(트위터)'],
+];
+const source = (host) => SOURCES.find(([re]) => re.test(host))?.[1] ?? host;
+
+function table(title, note, heads, lines) {
+  return h('section', {},
+    h('h2', {}, title), note && h('p', { className: 'lead' }, note),
+    lines.length
+      ? h('div', { className: 'scroll', tabIndex: 0, role: 'region', 'aria-label': title }, h('table', {},
+          h('thead', {}, h('tr', {}, heads.map((t) => h('th', { scope: 'col' }, t)))),
+          h('tbody', {}, lines.map(([first, ...rest]) => h('tr', {}, h('th', { scope: 'row' }, first), rest.map((c) => h('td', {}, c)))))))
+      : h('p', { className: 'empty' }, '이 기간에는 기록이 없습니다.'));
+}
+
+const asked = { days: '30', country: null };
+pages.stats = async () => {
+  const query = new URLSearchParams({ days: asked.days, ...(asked.country !== null && { country: asked.country }) });
+  const [s, { games }] = await Promise.all([api(`/api/stats?${query}`), api('/api/games')]);
+  const named = Object.fromEntries(games.map((g) => [`/games/${g.slug}/`, g.name]));
+  const byVisit = (a, b) => b.visit - a.visit;
+  const byOpen = (a, b) => b.open - a.open;
+
+  const codes = gather(s.countries, (k) => k).sort(byVisit).map((l) => l.label);
+  if (asked.country !== null && !codes.includes(asked.country)) codes.push(asked.country);
+  const again = (key) => (e) => { asked[key] = e.target.value === 'all' ? null : e.target.value; show(); };
+  const option = (value, label, now) => h('option', { value, selected: value === now }, label);
+
+  const contents = gather(s.paths.filter((r) => r.k), (k) => k).sort(byOpen)
+    .map((l) => ({ ...l, label: named[l.label] ?? s.titles[l.label] ?? l.label, kind: l.label.startsWith('/games/') ? '게임' : '글' }));
+  const hours = gather(s.hours, (k) => k);
+  const all = gather(s.devices, () => '')[0];
+  const most = Math.max(1, ...hours.map((l) => l.visit));
+
+  return [
+    h('h1', {}, '방문 통계'),
+    h('p', { className: 'lead' }, '사람 수가 아니라 횟수입니다. 쿠키를 쓰지 않아 같은 사람이 다시 온 것은 구분하지 못합니다.'),
+    h('div', { className: 'tools' },
+      h('select', { 'aria-label': '기간', onchange: again('days') },
+        [['1', '오늘'], ['7', '최근 7일'], ['30', '최근 30일'], ['90', '최근 90일'], ['365', '최근 1년']].map(([v, t]) => option(v, t, asked.days))),
+      h('select', { 'aria-label': '나라', onchange: again('country') },
+        option('all', '모든 나라', asked.country ?? 'all'), codes.map((c) => option(c, country(c), asked.country)))),
+    h('dl', { className: 'sums' }, [['방문', 'visit'], ['글·게임 열기', 'open'], ['시작·읽기', 'start'], ['완료', 'done']].map(([t, e]) =>
+      h('div', {}, h('dt', {}, t), h('dd', {}, num(all?.[e] ?? 0)), (e === 'start' || e === 'done') && h('p', {}, all?.open ? `연 횟수의 ${Math.round((all[e] / all.open) * 100)}%` : '')))),
+    table('인기 글과 게임', '시작은 게임을 시작했거나 글을 4분의 1 읽은 것, 완료는 게임을 5분 했거나 글을 끝까지 읽은 것입니다. 괄호는 연 횟수에 대한 비율입니다.',
+      ['제목', '종류', '열기', '시작·읽기', '완료'], contents.map((l) => [l.label, l.kind, num(l.open), rate(l.start, l.open), rate(l.done, l.open)])),
+    table('머문 시간', '화면에 띄워 두고 본 시간만 잽니다.',
+      ['제목', '열기', '30초 이상', '1분 이상', '3분 이상', '10분 이상'], contents.map((l) => [l.label, num(l.open), rate(l.s30, l.open), rate(l.s60, l.open), rate(l.s180, l.open), rate(l.s600, l.open)])),
+    table('나라별', '위에서 나라를 고르면 다른 표가 그 나라만 보여줍니다.',
+      ['나라', '방문', '열기', '시작·읽기', '완료'], gather(s.countries, country).sort(byVisit).map((l) => [l.label, num(l.visit), num(l.open), rate(l.start, l.open), rate(l.done, l.open)])),
+    h('div', { className: 'two' },
+      h('div', {},
+        table('들어온 곳', null, ['사이트', '방문'], gather(s.sources, source).filter((l) => l.visit).sort(byVisit).map((l) => [l.label, num(l.visit)])),
+        table('기기', null, ['기기', '방문', '열기'], gather(s.devices, (k) => DEVICES[k] ?? k).sort(byVisit).map((l) => [l.label, num(l.visit), num(l.open)]))),
+      table('시간대', null, ['한국 시각', '방문'], hours.filter((l) => l.visit).sort((a, b) => a.label - b.label).map((l) => [`${l.label}시`,
+        h('span', { className: 'bar-cell' }, h('i', { style: `width:${(l.visit / most) * 140}px` }), num(l.visit))]))),
   ];
 };
 
