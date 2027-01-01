@@ -7,7 +7,7 @@ import { fakeAccess, fakeGitHub, startAdmin } from './world.mjs';
 let gh, access, admin, head;
 before(async () => {
   gh = await fakeGitHub(); access = await fakeAccess(); admin = await startAdmin({ gh, access, at: 'manage' });
-  head = { 'cf-access-jwt-assertion': await access.ticket(), origin: admin.url };
+  head = { 'cf-access-jwt-assertion': await access.ticket(), origin: 'http://admin.toodle.page' };
 });
 after(async () => { await admin?.close(); gh?.close(); access?.close(); });
 
@@ -33,7 +33,9 @@ test('편집기의 저장·삭제 길은 열려 있지 않다', async () => {
 });
 
 test('화면과 게임 사진이 열린다', async () => {
-  assert.match(await (await fetch(admin.url, { headers: head })).text(), /toodle 관리/);
+  const page = await (await fetch(admin.url, { headers: head })).text();
+  assert.match(page, /toodle 관리/);
+  for (const [, file] of page.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) assert.equal((await fetch(admin.url + file, { headers: head })).status, 200, file);
   const r = await fetch(`${admin.url}/img/marble.webp`, { headers: head });
   assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/webp');
   assert.equal((await get('/api/last-deploy')).state, 'done');

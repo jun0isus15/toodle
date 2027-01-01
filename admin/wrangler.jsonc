@@ -6,7 +6,7 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
 
-  // 편집기 주소는 writer 다. admin 은 사이트 관리 화면이 생기면 그쪽으로 넘기고 여기서 뺀다.
+  // writer 는 글 편집기, admin 은 사이트 관리 화면. worker/index.mjs 가 주소를 보고 고른다.
   // 기본 주소와 미리보기 주소는 만들지 않는다.
   "routes": [
     { "pattern": "writer.toodle.page", "custom_domain": true },
@@ -18,8 +18,12 @@
   // 화면 파일도 로그인 검사를 통과해야 나간다.
   "assets": { "directory": "build", "binding": "ASSETS", "run_worker_first": true },
 
-  // 초안·휴지통·아직 공개하지 않은 사진
-  "d1_databases": [{ "binding": "DB", "database_name": "toodle-admin", "database_id": "d47bab9e-75f5-463f-b45e-079aeb1ae90f" }],
+  "d1_databases": [
+    // 초안·휴지통·아직 공개하지 않은 사진
+    { "binding": "DB", "database_name": "toodle-admin", "database_id": "d47bab9e-75f5-463f-b45e-079aeb1ae90f" },
+    // 방문 집계. 쓰는 일은 count/ 가 하고 여기서는 읽기만 한다.
+    { "binding": "STATS", "database_name": "toodle-stats", "database_id": "64cbfe9a-37a2-45fd-bb09-d6eacb0f032f" }
+  ],
 
   "vars": { "REPO": "jun0isus15/toodle", "BRANCH": "main", "COMMIT_NAME": "jun0isus15", "COMMIT_EMAIL": "261586533+jun0isus15@users.noreply.github.com" }
 

@@ -326,7 +326,7 @@ async function servePhoto({ url, gh, db }) {
   return new Response(body, { headers: { 'content-type': mine?.type ?? type, 'cache-control': 'private, max-age=300' } });
 }
 
-async function handle(request, env, routes) {
+async function handle(request, env, routes, folder) {
   const url = new URL(request.url);
   const isApi = url.pathname.startsWith('/api/');
 
@@ -356,12 +356,13 @@ async function handle(request, env, routes) {
 
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
   if (/^\/(images|img)\//.test(url.pathname)) return servePhoto(ctx);
-  return env.ASSETS.fetch(request);
+  return env.ASSETS.fetch(new Request(new URL(folder + url.pathname, url), request));
 }
 
-export const serve = (routes) => ({
+/** folder 는 build/ 안에서 그 화면의 파일이 있는 곳. */
+export const serve = (routes, folder = '') => ({
   async fetch(request, env) {
-    const res = await handle(request, env, routes);
+    const res = await handle(request, env, routes, folder);
     const out = new Response(res.body, res);
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
     return out;

@@ -11,6 +11,12 @@ const statuses = (ticket, url = admin.url) =>
   Promise.all(PATHS.map(async (p) => (await fetch(url + p, { headers: ticket ? { 'cf-access-jwt-assertion': ticket } : {} })).status));
 const blocked = (list) => list.every((s) => s === 401 || s === 403);
 
+test('편집기 주소에서는 편집기가 열리고 관리 기능은 없다', async () => {
+  const headers = { 'cf-access-jwt-assertion': await access.ticket() };
+  assert.doesNotMatch(await (await fetch(admin.url, { headers })).text(), /toodle 관리/);
+  assert.equal((await fetch(`${admin.url}/api/games`, { headers })).status, 404);
+});
+
 test('본인은 들어간다', async () => {
   const s = await statuses(await access.ticket());
   assert.deepEqual(s.slice(0, 1).concat(s.slice(2, 5)), [200, 200, 200, 200]);

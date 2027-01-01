@@ -8,8 +8,7 @@
     "local": "npm run build && node test/local.mjs",
     "local:manage": "npm run build && node test/local.mjs manage",
     "deploy": "npm run build && wrangler deploy",
-    "deploy:count": "wrangler deploy --config count/wrangler.jsonc",
-    "deploy:manage": "npm run build && wrangler deploy --config manage/wrangler.jsonc"
+    "deploy:count": "wrangler deploy --config count/wrangler.jsonc"
   },
   "devDependencies": {
     "jose": "^6.3.1",

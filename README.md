@@ -15,6 +15,6 @@
 - `npm run dev` — 블로그 미리보기 (http://localhost:4321/history-blog/)
 - `npm run studio` — 글쓰기 편집기 (이 컴퓨터에서만 열림)
 - `admin/` — 같은 편집기의 온라인판 (`writer.toodle.page`, 나만 로그인). 설정은 [admin/README.md](admin/README.md)
-- `admin/manage/` — 사이트 관리 화면: 글 목록, 게임 카드, 방문 통계 (아직 배포 전)
+- `admin/manage/` — 사이트 관리 화면: 글 목록, 게임 카드, 방문 통계 (`admin.toodle.page`)
 - `admin/count/` — 방문 집계 서버 `count.toodle.page`
 - `npm run build` — 전체 빌드와 검사

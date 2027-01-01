@@ -44,8 +44,8 @@ const { port } = new URL(admin.url);
 // Cloudflare Access 가 하는 일을 흉내 낸다: 로그인한 사람의 표를 붙여 넘긴다.
 http.createServer(async (req, res) => {
   const headers = { ...req.headers, 'cf-access-jwt-assertion': await access.ticket() };
-  // 편집기 서버는 자기 주소를 writer.toodle.page 로 안다. 관리 화면은 아직 주소가 없어 그대로 둔다.
-  if (!at && [`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`].includes(headers.origin)) headers.origin = 'http://writer.toodle.page';
+  // 서버는 자기 주소를 진짜 주소로 안다
+  if ([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`].includes(headers.origin)) headers.origin = `http://${at ? 'admin' : 'writer'}.toodle.page`;
   const up = http.request({ host: '127.0.0.1', port, path: req.url, method: req.method, headers }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
   up.on('error', () => { res.writeHead(502); res.end(); });
   req.pipe(up);

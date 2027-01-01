@@ -1,7 +1,7 @@
 # 🔐 admin/ — 온라인 admin (나만 들어감)
 
 `writer.toodle.page` 에서 로그인해 **history 블로그(걷고 보다)** 글을 쓰고 고칩니다.
-메인 페이지·Karl 소개·게임은 여기서 다루지 않습니다. 화면은 로컬 편집기(`studio/`)와 같은 것을 씁니다.
+게임 카드와 방문 통계는 `admin.toodle.page` 에서 다룹니다. 편집기 화면은 로컬 편집기(`studio/`)와 같은 것을 씁니다.
 
 | | 어디에 저장되나 | 누가 보나 |
 |---|---|---|
@@ -23,18 +23,19 @@ npm test         # 차단·저장·사진 시험
 npm run local    # http://127.0.0.1:4330 — 가짜 GitHub 라서 진짜 글은 바뀌지 않음
 ```
 
-## 관리 화면 (`manage/`, 아직 배포 전)
+## 관리 화면 (`manage/`, `admin.toodle.page`)
 
-글 목록을 보고 내리거나, 게임 카드(`content/games.json`)를 고칩니다. 로그인 검사와 저장은 편집기와 같은 코드(`worker/`)를 씁니다.
-`npm run local:manage` → http://127.0.0.1:4331 (가짜 GitHub)
-올릴 때는 `npm run deploy:manage` 를 쓰고, 아래 4번과 6번을 `toodle-manage` 에도 따로 합니다. (`--config manage/wrangler.jsonc`)
+글 목록을 보고 내리거나, 게임 카드(`content/games.json`)를 고치고, 방문 통계를 봅니다.
+편집기와 **같은 서버**입니다. `worker/index.mjs` 가 주소를 보고 화면을 고르며, 로그인 잠금과 비밀 값도 함께 씁니다.
+그래서 `npm run deploy` 한 번에 편집기와 관리 화면이 같이 올라갑니다.
+`npm run local:manage` → http://127.0.0.1:4331 (가짜 GitHub, 지어낸 통계)
 
 ## 방문 집계 (`count/`)
 
 공개 사이트가 부르는 작은 서버입니다. 합친 숫자만 `toodle-stats` D1 에 쌓고, 관리 화면의 통계가 그것을 읽습니다.
 고친 뒤에는 `npm run deploy:count` 로 올립니다. 처음 만들 때는 이렇게 했습니다.
 
-1. `npx wrangler d1 create toodle-stats` → `database_id` 를 `count/wrangler.jsonc` 와 `manage/wrangler.jsonc` 에 넣기
+1. `npx wrangler d1 create toodle-stats` → `database_id` 를 `count/wrangler.jsonc` 와 `wrangler.jsonc` 에 넣기
 2. `npx wrangler d1 execute toodle-stats --remote --config count/wrangler.jsonc --file count/schema.sql`
 3. `npm run deploy:count`
 

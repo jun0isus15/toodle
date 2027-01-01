@@ -123,7 +123,7 @@ export async function fakeAccess() {
  * dir 을 주면 다른 서버와 같은 데이터베이스를 쓴다. sql 은 집계에 미리 넣을 내용.
  */
 export async function startAdmin({ gh, access, omit = [], at = '', dir: shared, sql = '', vars: more = {} }) {
-  const cwd = path.join(ADMIN, at);
+  const cwd = path.join(ADMIN, at === 'count' ? at : '');
   const dir = shared ?? (await mkdtemp(path.join(os.tmpdir(), 'toodle-admin-')));
   const vars = {
     TEAM_DOMAIN: access.issuer, POLICY_AUD: AUD, ALLOWED_EMAIL: ME,
@@ -146,7 +146,7 @@ export async function startAdmin({ gh, access, omit = [], at = '', dir: shared, 
   }
 
   const port = await freePort();
-  const child = spawn(WRANGLER, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', String(await freePort()), '--persist-to', dir, '--env-file', envFile, '--show-interactive-dev-session=false'], { cwd, env });
+  const child = spawn(WRANGLER, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', String(await freePort()), '--persist-to', dir, '--env-file', envFile, '--show-interactive-dev-session=false', ...(at === 'manage' ? ['--host', 'admin.toodle.page'] : [])], { cwd, env });
   let log = '';
   child.stdout.on('data', (d) => (log += d));
   child.stderr.on('data', (d) => (log += d));

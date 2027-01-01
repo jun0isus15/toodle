@@ -1,5 +1,5 @@
 /**
- * 사이트 관리 화면 (admin.toodle.page 로 갈 예정).
+ * 사이트 관리 화면 (admin.toodle.page).
  *
  * 글은 목록을 보고 내리는 것까지만 한다. 쓰고 공개하는 일은 내용을 검사하는 편집기가 맡는다.
  * 게임 카드는 content/games.json 하나를 고쳐 커밋 하나로 올린다.
@@ -7,7 +7,7 @@
 import { problemsIn } from '../../scripts/games.mjs';
 import { Conflict } from '../worker/github.mjs';
 import { cleanPhoto } from '../worker/photo.mjs';
-import { BadRequest, json, postRoutes, readJson, serve } from '../worker/server.mjs';
+import { BadRequest, json, postRoutes, readJson } from '../worker/server.mjs';
 
 const LIST = 'content/games.json';
 const MAX_IMAGE = 1_450_000;
@@ -32,7 +32,7 @@ async function stats({ url, env }) {
   });
 }
 
-const routes = {
+export const manageRoutes = {
   'GET /api/stats': stats,
   'GET /api/posts': postRoutes['GET /api/posts'],
   'GET /api/post': postRoutes['GET /api/post'],
@@ -90,5 +90,3 @@ const routes = {
     return json({ ok: true, rev: await gh.blobAt(done.commit, LIST), commit: done.commit, changed: done.changed });
   },
 };
-
-export default serve(routes);
