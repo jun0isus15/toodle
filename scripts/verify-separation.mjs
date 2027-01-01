@@ -36,7 +36,7 @@ const REQUIRED = [
   'karl/index.html',
   'privacy/index.html',
   'analytics.js',
-  ...['index.html', 'voyage-marble/index.html', 'watercraft/index.html'].map((f) => `games/${f}`),
+  ...['index.html', 'voyage-marble/index.html', 'watercraft/index.html', 'pixeldraw/index.html'].map((f) => `games/${f}`),
   ...['index.html', 'map/index.html', 'heritage/index.html', 'about/index.html', 'rss.xml'].map((f) => `history-blog/${f}`),
 ];
 

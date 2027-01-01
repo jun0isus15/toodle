@@ -1,0 +1,2785 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>픽셀드로우 (PixelDraw) - 나만의 픽셀아트 & 숫자 색칠하기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/analytics.js" data-game="픽셀드로우" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      user-select: text;
+    }
+
+    /* 픽셀아트 선명한 렌더링 */
+    canvas.pixel-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* 투명 배경 체크무늬 */
+    .checkerboard-bg {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+
+    /* 버튼 클릭 탄성 효과 */
+    .btn-pop {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-pop:active {
+      transform: scale(0.95);
+    }
+
+    /* 커스텀 스크롤바 */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* 터치 드로잉 시 스크롤 방지 */
+    .drawing-surface {
+      touch-action: none;
+    }
+
+    /* 토스트 애니메이션 */
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 16px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
+    }
+    .toast-animate {
+      animation: toastIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button onclick="goToGallery()" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM9 9h6v6H9V9zM3 15h6v6H3v-6zm12 0h6v6h-6v-6z" />
+          </svg>
+        </div>
+        <div class="text-left">
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">픽셀드로우</h1>
+          <span class="text-[11px] font-semibold text-slate-400 tracking-wide">PixelDraw · No.Draw Maker</span>
+        </div>
+      </button>
+
+      <div id="headerGalleryActions" class="flex items-center gap-2">
+        <button onclick="openEditor(null)" class="btn-pop inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm shadow-indigo-600/25">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>새 작품 만들기</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================== 1. 갤러리 뷰 ===================== -->
+    <section id="galleryView" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">내 픽셀아트 갤러리</h2>
+          <p class="text-sm text-slate-500 mt-1">직접 그린 픽셀아트가 자동으로 여백 없이 깔끔하게 맞춰져 브라우저에 저장됩니다.</p>
+        </div>
+        <div id="galleryCountBadge" class="hidden text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full self-start sm:self-auto">
+          총 0개의 작품
+        </div>
+      </div>
+
+      <!-- 빈 갤러리 상태 -->
+      <div id="emptyGalleryState" class="bg-white rounded-3xl border-2 border-dashed border-slate-200 p-10 sm:p-16 text-center flex flex-col items-center justify-center shadow-xs">
+        <div class="w-20 h-20 rounded-3xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-5">
+          <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-800">아직 만든 픽셀아트가 없어요</h3>
+        <p class="text-sm text-slate-500 mt-2 max-w-md leading-relaxed">
+          나만의 도안을 직접 그려보세요! 큰 캔버스에 그려도 저장 시 빈 여백을 자동으로 잘라 딱 맞는 크기의 No.Draw 숫자 색칠하기 게임으로 만들어 드립니다.
+        </p>
+        <button onclick="openEditor(null)" class="btn-pop mt-6 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          첫 픽셀아트 만들기
+        </button>
+      </div>
+
+      <!-- 작품 카드 그리드 -->
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 hidden"></div>
+    </section>
+
+    <!-- ===================== 2. 만들기 모드 (에디터) 뷰 ===================== -->
+    <section id="editorView" class="hidden space-y-5">
+      <!-- 에디터 상단 바 -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
+          <button onclick="goToGallery()" title="갤러리로 돌아가기" class="btn-pop p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+          </button>
+          <input
+            id="editorTitleInput"
+            type="text"
+            maxlength="30"
+            placeholder="작품 제목을 입력하세요..."
+            class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+          />
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <label for="editorSizeSelect" class="text-xs font-bold text-slate-500">크기</label>
+            <select
+              id="editorSizeSelect"
+              class="px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 cursor-pointer"
+            >
+              <option value="8">8 × 8</option>
+              <option value="16" selected>16 × 16</option>
+              <option value="24">24 × 24</option>
+              <option value="32">32 × 32</option>
+              <option value="48">48 × 48</option>
+              <option value="64">64 × 64</option>
+              <option value="96">96 × 96</option>
+              <option value="128">128 × 128</option>
+            </select>
+
+            <!-- 가로/세로 직접 입력 및 확장 -->
+            <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1">
+              <input
+                id="editorWidthInput"
+                type="number"
+                min="1"
+                max="256"
+                value="16"
+                title="가로 크기 (1~256)"
+                class="w-12 text-center text-xs font-bold text-slate-700 bg-transparent focus:outline-none"
+              />
+              <span class="text-xs font-bold text-slate-400">×</span>
+              <input
+                id="editorHeightInput"
+                type="number"
+                min="1"
+                max="256"
+                value="16"
+                title="세로 크기 (1~256)"
+                class="w-12 text-center text-xs font-bold text-slate-700 bg-transparent focus:outline-none"
+              />
+              <button
+                onclick="applyCustomEditorDimensions()"
+                title="입력한 가로×세로 크기로 변경 (기존 그림 유지)"
+                class="btn-pop px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold"
+              >
+                적용
+              </button>
+            </div>
+
+            <button
+              onclick="expandEditorCanvas(4)"
+              title="가로·세로 각각 +4칸씩 확장 (기존 그림 중앙 유지)"
+              class="btn-pop px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-extrabold"
+            >
+              +4 확장
+            </button>
+            <button
+              onclick="expandEditorCanvas(16)"
+              title="가로·세로 각각 +16칸씩 확장 (기존 그림 중앙 유지)"
+              class="btn-pop px-2.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-700 text-xs font-extrabold"
+            >
+              +16 확장
+            </button>
+          </div>
+
+          <!-- 자동 크기 맞춤 (여백 자르기) 토글 -->
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs font-bold text-indigo-700 cursor-pointer select-none" title="저장 시 빈 여백을 자동으로 잘라 그림 크기에 맞춥니다">
+            <input id="autoCropCheckbox" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600" />
+            <span>자동 크기 맞춤 (여백 자르기)</span>
+          </label>
+
+          <button onclick="saveCurrentArtwork()" class="btn-pop inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm shadow-indigo-600/25">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            <span>저장하기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 에디터 메인 영역 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 좌측: 도구 & 팔레트 패널 -->
+        <div class="lg:col-span-4 space-y-4 order-2 lg:order-1">
+          <!-- 그리기 도구 카드 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">그리기 도구</h3>
+              <span class="text-[11px] font-semibold text-slate-400">Alt+클릭: 캔버스 스포이트</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button data-tool="pen" onclick="setEditorTool('pen')" title="펜 (클릭 & 드래그)" class="editor-tool-btn btn-pop flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border-2 text-xs font-bold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg>
+                펜
+              </button>
+              <button data-tool="eraser" onclick="setEditorTool('eraser')" title="지우개 (클릭 & 드래그)" class="editor-tool-btn btn-pop flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border-2 text-xs font-bold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 19.5h-15m1.5-4.5l7.5-7.5a2.121 2.121 0 013 0l3 3a2.121 2.121 0 010 3l-6 6H9l-3-3z"/></svg>
+                지우개
+              </button>
+              <button data-tool="bucket" onclick="setEditorTool('bucket')" title="채우기 (연결된 영역 채우기)" class="editor-tool-btn btn-pop flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border-2 text-xs font-bold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                채우기
+              </button>
+              <button data-tool="eyedropper" onclick="setEditorTool('eyedropper')" title="캔버스 내부 픽셀 색상 추출" class="editor-tool-btn btn-pop flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border-2 text-xs font-bold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3l6 6-2 2-1.5-1.5-8.5 8.5-4 1 1-4 8.5-8.5L13 5l2-2z"/></svg>
+                캔버스 스포이트
+              </button>
+              <button onclick="activateScreenEyeDropper()" title="창 외부(바탕화면, 다른 앱 등) 포함 화면 어디서나 색상 추출" class="btn-pop flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25"/></svg>
+                화면 스포이트
+              </button>
+              <button data-tool="pan" onclick="setEditorTool('pan')" title="이동 (확대 시 화면 드래그)" class="editor-tool-btn btn-pop flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border-2 text-xs font-bold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.05 4.575a1.575 1.575 0 10-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 013.15 0v1.5m-3.15 0l.075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 013.15 0V15M6.9 7.575a1.575 1.575 0 10-3.15 0v8.175a6.75 6.75 0 006.75 6.75h2.018a5.25 5.25 0 003.712-1.538l1.732-1.732a5.25 5.25 0 001.538-3.712l.003-2.024a.668.668 0 01.198-.471 1.575 1.575 0 10-2.228-2.228 3.818 3.818 0 00-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0116.35 15"/></svg>
+                이동
+              </button>
+            </div>
+
+            <!-- 실행취소 / 다시실행 / 격자 / 크기 맞춤 / 비우기 -->
+            <div class="grid grid-cols-5 gap-1.5 pt-2 border-t border-slate-100">
+              <button id="btnUndo" onclick="editorUndo()" title="실행취소 (Ctrl+Z)" class="btn-pop flex items-center justify-center gap-0.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold disabled:opacity-40 disabled:pointer-events-none">
+                취소
+              </button>
+              <button id="btnRedo" onclick="editorRedo()" title="다시실행 (Ctrl+Y)" class="btn-pop flex items-center justify-center gap-0.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold disabled:opacity-40 disabled:pointer-events-none">
+                복구
+              </button>
+              <button id="btnToggleGrid" onclick="toggleEditorGrid()" title="격자선 켜기/끄기" class="btn-pop flex items-center justify-center py-2 rounded-xl bg-indigo-50 text-indigo-700 text-[11px] font-bold">
+                격자
+              </button>
+              <button onclick="manualCropEditorCanvas()" title="빈 여백을 지금 바로 잘라내어 그림 크기에 맞춥니다" class="btn-pop flex items-center justify-center py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold">
+                크기 맞춤
+              </button>
+              <button onclick="confirmClearCanvas()" title="캔버스 모두 지우기" class="btn-pop flex items-center justify-center py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">
+                비우기
+              </button>
+            </div>
+
+            <!-- 이미지 복사 / 붙여넣기 / 불러오기 -->
+            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-100">
+              <button onclick="pasteImageFromClipboard()" title="클립보드 이미지 붙여넣기 (Ctrl+V)" class="btn-pop flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                <span>붙여넣기</span>
+              </button>
+              <button onclick="triggerImageFilePicker()" title="이미지 파일 불러오기 (또는 캔버스에 드래그 앤 드롭)" class="btn-pop flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] font-bold">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/></svg>
+                <span>이미지 열기</span>
+              </button>
+              <button onclick="copyEditorAsImage()" title="현재 픽셀아트를 이미지로 복사 (Ctrl+C)" class="btn-pop flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 text-[11px] font-bold">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+                <span>이미지 복사</span>
+              </button>
+              <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+            </div>
+          </div>
+
+          <!-- 색상 팔레트 카드 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">색상 팔레트</h3>
+              <div class="flex items-center gap-2">
+                <span id="currentColorChip" class="w-5 h-5 rounded-md border border-slate-300 shadow-inner" style="background-color: #EF4444;"></span>
+                <span id="currentColorHex" class="text-xs font-mono font-bold text-slate-600">#EF4444</span>
+              </div>
+            </div>
+
+            <!-- 팔레트 스와치 목록 -->
+            <div id="editorPaletteGrid" class="grid grid-cols-7 gap-2"></div>
+
+            <!-- 커스텀 색상 추가 -->
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">
+                <input id="customColorInput" type="color" value="#6366F1" class="w-8 h-8 rounded-lg border-0 cursor-pointer bg-transparent" />
+                <span>직접 색상 고르기</span>
+              </label>
+              <button onclick="addCustomColorFromPicker()" class="btn-pop px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                + 팔레트 추가
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 에디터 캔버스 -->
+        <div class="lg:col-span-8 flex flex-col items-center justify-center order-1 lg:order-2">
+          <div class="w-full max-w-[580px] bg-white p-3 sm:p-4 rounded-3xl shadow-md shadow-slate-200/70 border border-slate-200/80">
+            <!-- 에디터 줌 컨트롤 바 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+              <div class="flex items-center gap-2">
+                <span id="editorDimBadge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs">16 × 16</span>
+                <span class="text-xs font-bold text-slate-400 hidden sm:inline">휠 확대/축소 · 스페이스+드래그 이동</span>
+              </div>
+              <div class="flex items-center bg-slate-100 rounded-xl p-1 gap-0.5 shrink-0">
+                <button onclick="changeEditorZoom(-0.25)" title="축소" class="btn-pop px-2.5 py-1 rounded-lg hover:bg-white text-slate-700 font-bold text-sm">−</button>
+                <button id="editorZoomLabel" onclick="resetEditorZoom()" title="100% 화면 맞춤" class="btn-pop px-2.5 py-1 rounded-lg hover:bg-white text-slate-700 font-extrabold text-xs min-w-[52px]">100%</button>
+                <button onclick="changeEditorZoom(0.25)" title="확대" class="btn-pop px-2.5 py-1 rounded-lg hover:bg-white text-slate-700 font-bold text-sm">+</button>
+              </div>
+            </div>
+
+            <div id="editorViewport" class="w-full aspect-square rounded-2xl overflow-auto custom-scrollbar bg-slate-100/80 border border-slate-200 relative flex items-center justify-center p-2">
+              <canvas id="editorCanvas" class="block pixel-canvas drawing-surface checkerboard-bg shadow-sm cursor-crosshair"></canvas>
+              <!-- 드래그 앤 드롭 안내 오버레이 -->
+              <div id="editorDropOverlay" class="hidden absolute inset-0 z-20 bg-indigo-600/90 backdrop-blur-xs rounded-2xl flex flex-col items-center justify-center text-white pointer-events-none">
+                <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                <p class="text-base font-extrabold">여기에 이미지를 놓아 픽셀아트로 변환하세요!</p>
+              </div>
+            </div>
+
+            <p class="text-center text-xs text-slate-400 mt-3 font-medium">
+              팁: 이미지를 복사한 뒤 <strong class="text-slate-600">Ctrl+V</strong> 하거나 캔버스에 드래그하면 픽셀아트로 변환됩니다 · <strong class="text-slate-600">Ctrl+C</strong> 이미지 복사
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 플레이 모드 (No.Draw) 뷰 ===================== -->
+    <section id="playView" class="hidden space-y-4">
+      <!-- 플레이 상단 바 -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-[180px]">
+          <button onclick="goToGallery()" title="갤러리로 돌아가기" class="btn-pop p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="playArtworkTitle" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">작품 제목</h2>
+              <span id="playDimBadge" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">16 × 16</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="w-28 sm:w-36 h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="playProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <span id="playProgressText" class="text-xs font-extrabold text-indigo-600">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- 효과음 토글 -->
+          <button id="btnMuteToggle" onclick="toggleMute()" title="효과음 켜기/끄기" class="btn-pop p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+            <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>
+            <svg id="iconSoundOff" class="w-4 h-4 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>
+          </button>
+
+          <!-- 화면 이동(손바닥) 모드 토글 -->
+          <button id="btnPlayPanToggle" onclick="togglePlayPanMode()" title="화면 이동 모드 (또는 스페이스+드래그)" class="btn-pop inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.05 4.575a1.575 1.575 0 10-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 013.15 0v1.5m-3.15 0l.075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 013.15 0V15M6.9 7.575a1.575 1.575 0 10-3.15 0v8.175a6.75 6.75 0 006.75 6.75h2.018a5.25 5.25 0 003.712-1.538l1.732-1.732a5.25 5.25 0 001.538-3.712l.003-2.024a.668.668 0 01.198-.471 1.575 1.575 0 10-2.228-2.228 3.818 3.818 0 00-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0116.35 15"/></svg>
+            이동
+          </button>
+
+          <!-- 줌 컨트롤 -->
+          <div class="flex items-center bg-slate-100 rounded-xl p-1 gap-0.5">
+            <button onclick="changePlayZoom(-0.25)" title="축소" class="btn-pop px-2.5 py-1.5 rounded-lg hover:bg-white text-slate-700 font-bold text-sm">−</button>
+            <button id="playZoomLabel" onclick="resetPlayZoom()" title="100% 화면 맞춤" class="btn-pop px-2.5 py-1.5 rounded-lg hover:bg-white text-slate-700 font-extrabold text-xs min-w-[52px]">100%</button>
+            <button onclick="changePlayZoom(0.25)" title="확대" class="btn-pop px-2.5 py-1.5 rounded-lg hover:bg-white text-slate-700 font-bold text-sm">+</button>
+          </div>
+
+          <!-- 다시하기(초기화) 버튼 -->
+          <button onclick="confirmResetCurrentPlay()" title="처음부터 다시 색칠하기" class="btn-pop px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs">
+            다시하기
+          </button>
+
+          <!-- 이미지 복사 버튼 -->
+          <button onclick="copyPlayAsImage()" title="현재 픽셀아트 이미지 복사 (Ctrl+C)" class="btn-pop inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+            이미지 복사
+          </button>
+
+          <!-- PNG 다운로드 버튼 (완성 시 강조) -->
+          <button id="btnDownloadPng" onclick="downloadFinishedPng()" class="hidden btn-pop inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm shadow-emerald-600/25">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            PNG 저장
+          </button>
+        </div>
+      </div>
+
+      <!-- 플레이 캔버스 영역 -->
+      <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-md shadow-slate-200/70 border border-slate-200/80 flex flex-col items-center">
+        <div id="playViewport" class="w-full max-w-[560px] aspect-square rounded-2xl overflow-auto custom-scrollbar bg-slate-100/80 border border-slate-200 relative flex items-center justify-center p-2">
+          <canvas id="playCanvas" class="block pixel-canvas drawing-surface shadow-sm cursor-pointer"></canvas>
+        </div>
+
+        <!-- 완성 축하 배너 -->
+        <div id="playCompleteBanner" class="hidden mt-4 w-full max-w-[560px] bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-md">
+          <div>
+            <p class="font-extrabold text-base">축하합니다! 픽셀아트를 완성했어요!</p>
+            <p class="text-xs text-emerald-50 mt-0.5">완성된 작품을 PNG 이미지로 저장하거나 클립보드에 복사할 수 있습니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="copyPlayAsImage()" class="btn-pop px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs">
+              이미지 복사
+            </button>
+            <button onclick="downloadFinishedPng()" class="btn-pop px-4 py-2 rounded-xl bg-white text-emerald-700 font-extrabold text-xs shadow-xs">
+              PNG 다운로드
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 숫자 색상 팔레트 -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">번호를 선택하고 같은 숫자 칸을 칠하세요</span>
+          <span class="text-xs font-semibold text-slate-400">휠 확대/축소 · 스페이스+드래그 이동</span>
+        </div>
+        <div id="playPaletteBar" class="flex items-center gap-2.5 overflow-x-auto custom-scrollbar pb-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 폭죽(Confetti) 캔버스 오버레이 -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+  <!-- 이미지 픽셀화 설정 모달 -->
+  <div id="imageImportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[92vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">이미지 픽셀화 설정</h3>
+          <p id="importSourceInfo" class="text-xs font-semibold text-slate-400 mt-0.5">원본 크기: 0 × 0</p>
+        </div>
+        <button onclick="closeImageImportModal()" class="btn-pop p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 실시간 픽셀화 미리보기 -->
+      <div class="w-full h-56 sm:h-64 rounded-2xl checkerboard-bg border border-slate-200 flex items-center justify-center p-4 relative overflow-hidden">
+        <canvas id="importPreviewCanvas" class="max-w-full max-h-full pixel-canvas shadow-xs"></canvas>
+        <div id="importResultBadge" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/80 text-white text-[11px] font-extrabold">
+          0 × 0 · 0색
+        </div>
+      </div>
+
+      <!-- 크기 조절 -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-extrabold text-slate-700">최대 픽셀 크기 (8~256px · 비율 자동 유지)</label>
+          <span id="importSizeValue" class="text-xs font-extrabold text-indigo-600">32 px</span>
+        </div>
+        <input id="importSizeSlider" type="range" min="8" max="256" value="32" class="w-full accent-indigo-600 cursor-pointer" />
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setImportMaxSize(16)" class="btn-pop px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">16px</button>
+          <button onclick="setImportMaxSize(32)" class="btn-pop px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">32px</button>
+          <button onclick="setImportMaxSize(64)" class="btn-pop px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">64px</button>
+          <button onclick="setImportMaxSize(96)" class="btn-pop px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">96px</button>
+          <button onclick="setImportMaxSize(128)" class="btn-pop px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">128px</button>
+          <button onclick="setImportMaxSize(192)" class="btn-pop px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">192px</button>
+          <button onclick="setImportMaxSize(256)" class="btn-pop px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">256px</button>
+          <button id="btnImportExactSize" onclick="setImportExactSize()" class="hidden btn-pop px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">원본 픽셀 그대로</button>
+        </div>
+      </div>
+
+      <!-- 색상 수 제한 (Quantization) -->
+      <div class="space-y-2 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-extrabold text-slate-700">색상 수 제한 (플레이하기 좋게 정리)</label>
+          <span id="importColorCountValue" class="text-xs font-extrabold text-indigo-600">12색</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button data-qcolor="4" onclick="setImportColorLimit(4)" class="import-color-btn btn-pop px-2.5 py-1.5 rounded-lg text-xs font-bold">4색</button>
+          <button data-qcolor="8" onclick="setImportColorLimit(8)" class="import-color-btn btn-pop px-2.5 py-1.5 rounded-lg text-xs font-bold">8색</button>
+          <button data-qcolor="12" onclick="setImportColorLimit(12)" class="import-color-btn btn-pop px-2.5 py-1.5 rounded-lg text-xs font-bold">12색</button>
+          <button data-qcolor="16" onclick="setImportColorLimit(16)" class="import-color-btn btn-pop px-2.5 py-1.5 rounded-lg text-xs font-bold">16색</button>
+          <button data-qcolor="24" onclick="setImportColorLimit(24)" class="import-color-btn btn-pop px-2.5 py-1.5 rounded-lg text-xs font-bold">24색</button>
+          <button data-qcolor="32" onclick="setImportColorLimit(32)" class="import-color-btn btn-pop px-2.5 py-1.5 rounded-lg text-xs font-bold">32색</button>
+          <button data-qcolor="48" onclick="setImportColorLimit(48)" class="import-color-btn btn-pop px-2.5 py-1.5 rounded-lg text-xs font-bold">48색</button>
+          <button data-qcolor="64" onclick="setImportColorLimit(64)" class="import-color-btn btn-pop px-2.5 py-1.5 rounded-lg text-xs font-bold">64색</button>
+          <button data-qcolor="0" onclick="setImportColorLimit(0)" class="import-color-btn btn-pop px-2.5 py-1.5 rounded-lg text-xs font-bold">원본 유지</button>
+        </div>
+      </div>
+
+      <!-- 배경 투명화 옵션 -->
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+          <input id="importRemoveWhiteBg" type="checkbox" class="w-4 h-4 rounded accent-indigo-600 cursor-pointer" />
+          <span>바깥 흰색 배경만 투명하게 제거</span>
+        </label>
+        <span class="text-[11px] font-semibold text-slate-400">하얀색 기본 유지 · PNG 투명도 지원</span>
+      </div>
+
+      <!-- 적용 / 취소 버튼 -->
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeImageImportModal()" class="btn-pop px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+          취소
+        </button>
+        <button onclick="applyImportedImageToCanvas()" class="btn-pop px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm shadow-indigo-600/25">
+          캔버스에 적용
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 커스텀 확인 모달 (alert/confirm 대체) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <h3 id="confirmModalTitle" class="text-lg font-extrabold text-slate-900">확인</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 leading-relaxed">계속 진행하시겠습니까?</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="btn-pop px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+          취소
+        </button>
+        <button id="confirmModalOkBtn" class="btn-pop px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
+    <div id="toastMessage" class="toast-animate flex items-center gap-2 bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-xl whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 상수 및 전역 상태 관리
+    // =========================================================================
+    const STORAGE_KEY_ARTWORKS = 'pixeldraw_artworks_v1';
+    const STORAGE_KEY_PALETTE = 'pixeldraw_palette_v1';
+    const PRESET_SIZES = [8, 16, 24, 32, 48, 64, 96, 128];
+    const MAX_CANVAS_DIM = 256;
+    const MIN_ZOOM = 0.25;
+    const MAX_ZOOM = 16;
+
+    const DEFAULT_PRESET_COLORS = [
+      '#0F172A', '#FFFFFF', '#94A3B8', '#EF4444', '#F97316', '#F59E0B', '#EAB308',
+      '#22C55E', '#10B981', '#06B6D4', '#3B82F6', '#6366F1', '#8B5CF6', '#EC4899',
+      '#F43F5E', '#FB923C', '#FDE047', '#86EFAC', '#93C5FD', '#C4B5FD', '#92400E'
+    ];
+
+    const appState = {
+      view: 'gallery', // 'gallery' | 'editor' | 'play'
+      artworks: [],
+      isMuted: false,
+      audioCtx: null,
+      spacePressed: false,
+
+      editor: {
+        editingId: null,
+        width: 16,
+        height: 16,
+        grid: [],
+        tool: 'pen', // 'pen' | 'eraser' | 'bucket' | 'eyedropper' | 'pan'
+        color: '#EF4444',
+        palette: [...DEFAULT_PRESET_COLORS],
+        showGrid: true,
+        zoom: 1,
+        isDrawing: false,
+        isPanning: false,
+        panStartX: 0,
+        panStartY: 0,
+        scrollStartLeft: 0,
+        scrollStartTop: 0,
+        undoStack: [], // { width, height, grid }
+        redoStack: [],
+        strokeSnapshot: null
+      },
+
+      play: {
+        artworkId: null,
+        width: 16,
+        height: 16,
+        grid: [],
+        progress: [],
+        colorMap: [],
+        cellNumbers: [],
+        selectedNum: 1,
+        zoom: 1,
+        panMode: false,
+        isPanning: false,
+        panStartX: 0,
+        panStartY: 0,
+        scrollStartLeft: 0,
+        scrollStartTop: 0,
+        isColoring: false,
+        isCompleted: false
+      }
+    };
+
+    // =========================================================================
+    // 2. 그리드 여백 자동 자르기 및 중앙 배치 유틸리티
+    // =========================================================================
+    /**
+     * 그려진 픽셀들의 최소 경계(bounding box)를 찾아 빈 여백을 잘라냅니다.
+     * progress 배열이 함께 전달되면 동일한 영역으로 함께 잘라 진행도를 유지합니다.
+     */
+    function cropGridToBounds(width, height, grid, progress = null) {
+      let minX = width;
+      let maxX = -1;
+      let minY = height;
+      let maxY = -1;
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          if (grid[y * width + x] !== null && grid[y * width + x] !== undefined) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX === -1) {
+        return {
+          width,
+          height,
+          grid: [...grid],
+          progress: progress ? [...progress] : null,
+          cropped: false
+        };
+      }
+
+      const newW = maxX - minX + 1;
+      const newH = maxY - minY + 1;
+      const cropped = newW !== width || newH !== height;
+
+      if (!cropped) {
+        return {
+          width,
+          height,
+          grid: [...grid],
+          progress: progress ? [...progress] : null,
+          cropped: false
+        };
+      }
+
+      const newGrid = new Array(newW * newH).fill(null);
+      const newProgress = progress ? new Array(newW * newH).fill(false) : null;
+
+      for (let y = 0; y < newH; y++) {
+        for (let x = 0; x < newW; x++) {
+          const oldIdx = (minY + y) * width + (minX + x);
+          const newIdx = y * newW + x;
+          newGrid[newIdx] = grid[oldIdx];
+          if (newProgress) {
+            newProgress[newIdx] = !!progress[oldIdx];
+          }
+        }
+      }
+
+      return { width: newW, height: newH, grid: newGrid, progress: newProgress, cropped: true };
+    }
+
+    /**
+     * 기존 그리드를 새 크기(newW × newH)의 정중앙에 배치합니다.
+     */
+    function centerGridInNewSize(oldW, oldH, oldGrid, newW, newH) {
+      const newGrid = new Array(newW * newH).fill(null);
+      const offsetX = Math.floor((newW - oldW) / 2);
+      const offsetY = Math.floor((newH - oldH) / 2);
+
+      for (let y = 0; y < oldH; y++) {
+        for (let x = 0; x < oldW; x++) {
+          const nx = x + offsetX;
+          const ny = y + offsetY;
+          if (nx >= 0 && nx < newW && ny >= 0 && ny < newH) {
+            newGrid[ny * newW + nx] = oldGrid[y * oldW + x];
+          }
+        }
+      }
+      return newGrid;
+    }
+
+    // =========================================================================
+    // 3. LocalStorage 저장/불러오기 및 RLE 압축/해제 (256×256 대용량 지원)
+    // =========================================================================
+    function encodeGridRLE(grid) {
+      const palette = [];
+      const colorToIdx = new Map();
+      const runs = [];
+      let prevCode = null;
+      let count = 0;
+
+      for (let i = 0; i < grid.length; i++) {
+        const c = grid[i];
+        let code = -1;
+        if (c !== null && c !== undefined) {
+          if (!colorToIdx.has(c)) {
+            colorToIdx.set(c, palette.length);
+            palette.push(c);
+          }
+          code = colorToIdx.get(c);
+        }
+        if (code === prevCode) {
+          count++;
+        } else {
+          if (prevCode !== null) runs.push(count > 1 ? `${prevCode}*${count}` : `${prevCode}`);
+          prevCode = code;
+          count = 1;
+        }
+      }
+      if (prevCode !== null) runs.push(count > 1 ? `${prevCode}*${count}` : `${prevCode}`);
+      return { palette, rle: runs.join(',') };
+    }
+
+    function decodeGridRLE(encoded, expectedLen) {
+      const grid = new Array(expectedLen).fill(null);
+      if (!encoded || !encoded.rle) return grid;
+      const { palette = [], rle } = encoded;
+      const parts = rle.split(',');
+      let idx = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const seg = parts[i];
+        if (!seg) continue;
+        const star = seg.indexOf('*');
+        const code = parseInt(star === -1 ? seg : seg.slice(0, star), 10);
+        const count = star === -1 ? 1 : parseInt(seg.slice(star + 1), 10);
+        const val = code >= 0 && code < palette.length ? palette[code] : null;
+        for (let k = 0; k < count && idx < expectedLen; k++) {
+          grid[idx++] = val;
+        }
+      }
+      return grid;
+    }
+
+    function encodeBoolRLE(arr) {
+      if (!arr || arr.length === 0) return '';
+      const runs = [];
+      let prev = arr[0] ? 1 : 0;
+      let count = 1;
+      for (let i = 1; i < arr.length; i++) {
+        const cur = arr[i] ? 1 : 0;
+        if (cur === prev) {
+          count++;
+        } else {
+          runs.push(count > 1 ? `${prev}*${count}` : `${prev}`);
+          prev = cur;
+          count = 1;
+        }
+      }
+      runs.push(count > 1 ? `${prev}*${count}` : `${prev}`);
+      return runs.join(',');
+    }
+
+    function decodeBoolRLE(rle, expectedLen) {
+      const arr = new Array(expectedLen).fill(false);
+      if (!rle) return arr;
+      const parts = rle.split(',');
+      let idx = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const seg = parts[i];
+        if (!seg) continue;
+        const star = seg.indexOf('*');
+        const val = (star === -1 ? seg : seg.slice(0, star)) === '1';
+        const count = star === -1 ? 1 : parseInt(seg.slice(star + 1), 10);
+        for (let k = 0; k < count && idx < expectedLen; k++) {
+          arr[idx++] = val;
+        }
+      }
+      return arr;
+    }
+
+    function loadFromStorage() {
+      try {
+        const rawArt = localStorage.getItem(STORAGE_KEY_ARTWORKS);
+        if (rawArt) {
+          const parsed = JSON.parse(rawArt);
+          if (Array.isArray(parsed)) {
+            let migratedAny = false;
+            appState.artworks = parsed.map((art) => {
+              const w = art.width || art.size || 16;
+              const h = art.height || art.size || 16;
+              const total = w * h;
+
+              // RLE 압축 포맷과 기존 배열 포맷 모두 호환
+              const grid = art.gridRLE
+                ? decodeGridRLE(art.gridRLE, total)
+                : (Array.isArray(art.grid) ? art.grid : new Array(total).fill(null));
+              const progress = typeof art.progressRLE === 'string'
+                ? decodeBoolRLE(art.progressRLE, total)
+                : (Array.isArray(art.progress) ? art.progress : new Array(total).fill(false));
+
+              const result = cropGridToBounds(w, h, grid, progress);
+              if (result.cropped || !art.width || !art.height || !art.gridRLE) {
+                migratedAny = true;
+              }
+
+              return {
+                id: art.id,
+                title: art.title,
+                width: result.width,
+                height: result.height,
+                size: Math.max(result.width, result.height),
+                grid: result.grid,
+                progress: result.progress,
+                createdAt: art.createdAt || Date.now(),
+                updatedAt: art.updatedAt || Date.now()
+              };
+            });
+
+            if (migratedAny) {
+              saveArtworksToStorage();
+            }
+          }
+        }
+
+        const rawPal = localStorage.getItem(STORAGE_KEY_PALETTE);
+        if (rawPal) {
+          const parsedPal = JSON.parse(rawPal);
+          if (Array.isArray(parsedPal) && parsedPal.length > 0) {
+            appState.editor.palette = parsedPal;
+          }
+        }
+      } catch (e) {
+        console.error('로컬 스토리지 불러오기 오류:', e);
+      }
+    }
+
+    function saveArtworksToStorage() {
+      try {
+        const compact = appState.artworks.map((art) => ({
+          id: art.id,
+          title: art.title,
+          width: art.width,
+          height: art.height,
+          gridRLE: encodeGridRLE(art.grid),
+          progressRLE: encodeBoolRLE(art.progress),
+          createdAt: art.createdAt,
+          updatedAt: art.updatedAt
+        }));
+        localStorage.setItem(STORAGE_KEY_ARTWORKS, JSON.stringify(compact));
+      } catch (e) {
+        showToast('저장 공간이 부족하여 저장에 실패했습니다. 불필요한 작품을 정리해 주세요.');
+      }
+    }
+
+    function savePaletteToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PALETTE, JSON.stringify(appState.editor.palette));
+      } catch (e) {
+        console.error('팔레트 저장 오류:', e);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getContrastTextColor(hex) {
+      if (!hex || hex.length < 7) return '#0F172A';
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.62 ? '#0F172A' : '#FFFFFF';
+    }
+
+    let toastTimer = null;
+    function showToast(msg, colorHex = null) {
+      const container = document.getElementById('toastContainer');
+      const msgEl = document.getElementById('toastMessage');
+      if (colorHex) {
+        msgEl.innerHTML = `<span class="w-4 h-4 rounded-md border border-white/40 inline-block shrink-0" style="background-color:${colorHex}"></span><span>${escapeHtml(msg)}</span>`;
+      } else {
+        msgEl.textContent = msg;
+      }
+      container.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.add('hidden');
+      }, 2800);
+    }
+
+    let pendingConfirmAction = null;
+    function openConfirmModal(title, message, okText, okClass, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const okBtn = document.getElementById('confirmModalOkBtn');
+      okBtn.textContent = okText || '확인';
+      okBtn.className = `btn-pop px-4 py-2.5 rounded-xl text-white font-bold text-sm ${okClass || 'bg-rose-600 hover:bg-rose-700'}`;
+      pendingConfirmAction = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById('confirmModalOkBtn').addEventListener('click', () => {
+      if (typeof pendingConfirmAction === 'function') {
+        pendingConfirmAction();
+      }
+      closeConfirmModal();
+    });
+
+    /**
+     * Web Audio API 팝 효과음
+     */
+    function playPopSound(isComplete = false) {
+      if (appState.isMuted) return;
+      try {
+        if (!appState.audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          appState.audioCtx = new AudioContextClass();
+        }
+        const ctx = appState.audioCtx;
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (isComplete) {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          osc.frequency.setValueAtTime(1046.5, now + 0.27);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.55);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(480 + Math.random() * 140, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {
+        // 오디오 컨텍스트 오류 무시
+      }
+    }
+
+    function toggleMute() {
+      appState.isMuted = !appState.isMuted;
+      document.getElementById('iconSoundOn').classList.toggle('hidden', appState.isMuted);
+      document.getElementById('iconSoundOff').classList.toggle('hidden', !appState.isMuted);
+      showToast(appState.isMuted ? '효과음을 껐습니다.' : '효과음을 켰습니다.');
+    }
+
+    // =========================================================================
+    // 4. 뷰 전환 및 갤러리 렌더링
+    // =========================================================================
+    function switchView(viewName) {
+      appState.view = viewName;
+      document.getElementById('galleryView').classList.toggle('hidden', viewName !== 'gallery');
+      document.getElementById('editorView').classList.toggle('hidden', viewName !== 'editor');
+      document.getElementById('playView').classList.toggle('hidden', viewName !== 'play');
+      document.getElementById('headerGalleryActions').classList.toggle('hidden', viewName !== 'gallery');
+    }
+
+    function goToGallery() {
+      switchView('gallery');
+      renderGallery();
+    }
+
+    function calculateArtworkCompletion(art) {
+      let total = 0;
+      let done = 0;
+      for (let i = 0; i < art.grid.length; i++) {
+        if (art.grid[i]) {
+          total++;
+          if (art.progress && art.progress[i]) done++;
+        }
+      }
+      if (total === 0) return 0;
+      return Math.round((done / total) * 100);
+    }
+
+    function renderGallery() {
+      const emptyEl = document.getElementById('emptyGalleryState');
+      const gridEl = document.getElementById('galleryGrid');
+      const countBadge = document.getElementById('galleryCountBadge');
+
+      if (appState.artworks.length === 0) {
+        emptyEl.classList.remove('hidden');
+        gridEl.classList.add('hidden');
+        countBadge.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      gridEl.classList.remove('hidden');
+      countBadge.classList.remove('hidden');
+      countBadge.textContent = `총 ${appState.artworks.length}개의 작품`;
+
+      gridEl.innerHTML = '';
+
+      appState.artworks.forEach((art) => {
+        const w = art.width || art.size || 16;
+        const h = art.height || art.size || 16;
+        const percent = calculateArtworkCompletion(art);
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-3xl p-4 shadow-sm hover:shadow-md transition border border-slate-200/80 flex flex-col gap-3';
+
+        card.innerHTML = `
+          <div class="relative w-full aspect-square rounded-2xl checkerboard-bg border border-slate-100 overflow-hidden flex items-center justify-center p-5 cursor-pointer" onclick="openPlayMode('${art.id}')">
+            <canvas id="thumb-${art.id}" class="max-w-full max-h-full pixel-canvas"></canvas>
+            <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-bold backdrop-blur-xs">
+              ${w} × ${h}
+            </div>
+            <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg ${percent === 100 ? 'bg-emerald-500 text-white' : 'bg-white/90 text-slate-700'} text-[11px] font-extrabold shadow-xs">
+              ${percent === 100 ? '완성 100%' : percent + '%'}
+            </div>
+          </div>
+
+          <div class="px-1">
+            <h3 class="font-extrabold text-slate-900 truncate text-base">${escapeHtml(art.title)}</h3>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+              <div class="h-full ${percent === 100 ? 'bg-emerald-500' : 'bg-indigo-500'} rounded-full" style="width: ${percent}%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 pt-1">
+            <button onclick="openPlayMode('${art.id}')" class="col-span-2 btn-pop py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs">
+              플레이
+            </button>
+            <button onclick="openEditor('${art.id}')" class="btn-pop py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+              수정
+            </button>
+            <button onclick="copyArtworkAsImage('${art.id}')" title="이미지로 복사" class="btn-pop py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs">
+              복사
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="confirmResetProgress('${art.id}')" title="색칠 진행 초기화" class="btn-pop py-1.5 rounded-xl text-amber-600 hover:bg-amber-50 font-bold text-[11px] transition">
+              진행 초기화
+            </button>
+            <button onclick="confirmDeleteArtwork('${art.id}')" class="btn-pop py-1.5 rounded-xl text-rose-500 hover:bg-rose-50 font-bold text-[11px] transition">
+              작품 삭제
+            </button>
+          </div>
+        `;
+
+        gridEl.appendChild(card);
+
+        const thumbCanvas = card.querySelector(`#thumb-${art.id}`);
+        drawThumbnailCanvas(thumbCanvas, art);
+      });
+    }
+
+    function drawThumbnailCanvas(canvas, art) {
+      const w = art.width || art.size || 16;
+      const h = art.height || art.size || 16;
+      const maxDim = Math.max(w, h);
+      const cellPx = Math.max(1, Math.floor(256 / maxDim));
+      canvas.width = w * cellPx;
+      canvas.height = h * cellPx;
+
+      // 비율에 맞춰 카드 내부를 꽉 채우도록 CSS 크기 설정
+      if (w >= h) {
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
+      } else {
+        canvas.style.height = '100%';
+        canvas.style.width = 'auto';
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const color = art.grid[y * w + x];
+          if (color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x * cellPx, y * cellPx, cellPx, cellPx);
+          }
+        }
+      }
+    }
+
+    function confirmResetProgress(id) {
+      const art = appState.artworks.find(a => a.id === id);
+      if (!art) return;
+      openConfirmModal(
+        '진행 상황 초기화',
+        `"${art.title}"의 색칠 진행 상황을 0%로 초기화할까요?`,
+        '초기화',
+        'bg-amber-500 hover:bg-amber-600',
+        () => {
+          const w = art.width || art.size || 16;
+          const h = art.height || art.size || 16;
+          art.progress = new Array(w * h).fill(false);
+          saveArtworksToStorage();
+          renderGallery();
+          showToast('색칠 진행 상황이 초기화되었습니다.');
+        }
+      );
+    }
+
+    function confirmDeleteArtwork(id) {
+      const art = appState.artworks.find(a => a.id === id);
+      if (!art) return;
+      openConfirmModal(
+        '작품 삭제',
+        `"${art.title}" 작품을 정말 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.`,
+        '삭제하기',
+        'bg-rose-600 hover:bg-rose-700',
+        () => {
+          appState.artworks = appState.artworks.filter(a => a.id !== id);
+          saveArtworksToStorage();
+          renderGallery();
+          showToast('작품이 삭제되었습니다.');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 5. 만들기 모드 (에디터) 로직
+    // =========================================================================
+    function syncEditorSizeSelect() {
+      const select = document.getElementById('editorSizeSelect');
+      const ed = appState.editor;
+      const isPresetSquare = ed.width === ed.height && PRESET_SIZES.includes(ed.width);
+
+      // 기존 커스텀 옵션 제거
+      const existingCustom = select.querySelector('option[data-custom="true"]');
+      if (existingCustom) existingCustom.remove();
+
+      if (isPresetSquare) {
+        select.value = String(ed.width);
+      } else {
+        const opt = document.createElement('option');
+        opt.value = `${ed.width}x${ed.height}`;
+        opt.textContent = `${ed.width} × ${ed.height} (맞춤)`;
+        opt.dataset.custom = 'true';
+        select.insertBefore(opt, select.firstChild);
+        select.value = opt.value;
+      }
+
+      document.getElementById('editorDimBadge').textContent = `${ed.width} × ${ed.height}`;
+      const wInput = document.getElementById('editorWidthInput');
+      const hInput = document.getElementById('editorHeightInput');
+      if (wInput) wInput.value = ed.width;
+      if (hInput) hInput.value = ed.height;
+    }
+
+    /**
+     * 캔버스 크기 변경 (확장/축소 모두 기존 그림을 초기화하지 않고 중앙에 유지)
+     * Undo/Redo 히스토리에 { width, height, grid } 단위로 저장됩니다.
+     */
+    function resizeEditorCanvas(newW, newH) {
+      const ed = appState.editor;
+      const clampedW = Math.min(MAX_CANVAS_DIM, Math.max(1, parseInt(newW, 10) || ed.width));
+      const clampedH = Math.min(MAX_CANVAS_DIM, Math.max(1, parseInt(newH, 10) || ed.height));
+
+      if (clampedW === ed.width && clampedH === ed.height) {
+        syncEditorSizeSelect();
+        return;
+      }
+
+      const prevW = ed.width;
+      const prevH = ed.height;
+      const hasPixels = ed.grid.some(c => c !== null);
+
+      pushUndoState({ width: prevW, height: prevH, grid: [...ed.grid] });
+      ed.grid = hasPixels
+        ? centerGridInNewSize(prevW, prevH, ed.grid, clampedW, clampedH)
+        : new Array(clampedW * clampedH).fill(null);
+      ed.width = clampedW;
+      ed.height = clampedH;
+      ed.zoom = 1;
+
+      syncEditorSizeSelect();
+      resizeAndRenderEditorCanvas();
+
+      if (clampedW >= prevW && clampedH >= prevH) {
+        showToast(`캔버스를 ${clampedW} × ${clampedH}로 확장했습니다 (기존 그림 유지)`);
+      } else {
+        showToast(`캔버스를 ${clampedW} × ${clampedH}로 변경했습니다 (기존 그림 중앙 유지 · 취소 가능)`);
+      }
+    }
+
+    function expandEditorCanvas(delta) {
+      const ed = appState.editor;
+      if (ed.width >= MAX_CANVAS_DIM && ed.height >= MAX_CANVAS_DIM) {
+        showToast(`최대 캔버스 크기(${MAX_CANVAS_DIM} × ${MAX_CANVAS_DIM})입니다.`);
+        return;
+      }
+      resizeEditorCanvas(ed.width + delta, ed.height + delta);
+    }
+
+    function applyCustomEditorDimensions() {
+      const wVal = parseInt(document.getElementById('editorWidthInput').value, 10);
+      const hVal = parseInt(document.getElementById('editorHeightInput').value, 10);
+      if (isNaN(wVal) || isNaN(hVal)) {
+        syncEditorSizeSelect();
+        return;
+      }
+      resizeEditorCanvas(wVal, hVal);
+    }
+
+    function openEditor(artworkId) {
+      const ed = appState.editor;
+      ed.undoStack = [];
+      ed.redoStack = [];
+      ed.tool = 'pen';
+      ed.showGrid = true;
+      ed.zoom = 1;
+      ed.isPanning = false;
+      ed.isDrawing = false;
+
+      if (artworkId) {
+        const art = appState.artworks.find(a => a.id === artworkId);
+        if (art) {
+          ed.editingId = art.id;
+          ed.width = art.width || art.size || 16;
+          ed.height = art.height || art.size || 16;
+          ed.grid = [...art.grid];
+          document.getElementById('editorTitleInput').value = art.title;
+        }
+      } else {
+        ed.editingId = null;
+        ed.width = 16;
+        ed.height = 16;
+        ed.grid = new Array(16 * 16).fill(null);
+        document.getElementById('editorTitleInput').value = '';
+      }
+
+      document.getElementById('autoCropCheckbox').checked = true;
+      switchView('editor');
+      syncEditorSizeSelect();
+      setEditorTool('pen');
+      updateUndoRedoButtons();
+      updateGridButtonUI();
+      renderEditorPalette();
+      resizeAndRenderEditorCanvas();
+    }
+
+    document.getElementById('editorSizeSelect').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (val.includes('x')) return;
+      const newSize = parseInt(val, 10);
+      resizeEditorCanvas(newSize, newSize);
+    });
+
+    ['editorWidthInput', 'editorHeightInput'].forEach((id) => {
+      document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyCustomEditorDimensions();
+        }
+      });
+    });
+
+    /**
+     * 수동 '크기 맞춤' 버튼: 편집 중에도 빈 여백을 즉시 잘라냅니다.
+     */
+    function manualCropEditorCanvas() {
+      const ed = appState.editor;
+      if (!ed.grid.some(c => c !== null)) {
+        showToast('그려진 픽셀이 없어 크기를 맞출 수 없습니다.');
+        return;
+      }
+
+      const result = cropGridToBounds(ed.width, ed.height, ed.grid);
+      if (!result.cropped) {
+        showToast(`이미 그림 크기에 딱 맞습니다! (${ed.width} × ${ed.height})`);
+        return;
+      }
+
+      pushUndoState({ width: ed.width, height: ed.height, grid: [...ed.grid] });
+      ed.width = result.width;
+      ed.height = result.height;
+      ed.grid = result.grid;
+      ed.zoom = 1;
+      syncEditorSizeSelect();
+      resizeAndRenderEditorCanvas();
+      showToast(`빈 여백을 잘라 ${ed.width} × ${ed.height} 크기로 맞췄습니다!`);
+    }
+
+    function setEditorTool(tool) {
+      appState.editor.tool = tool;
+      document.querySelectorAll('.editor-tool-btn').forEach(btn => {
+        const isActive = btn.dataset.tool === tool;
+        if (isActive) {
+          btn.className = 'editor-tool-btn btn-pop flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-bold transition shadow-xs';
+        } else {
+          btn.className = 'editor-tool-btn btn-pop flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border-2 border-transparent bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold transition';
+        }
+      });
+      updateEditorCursor();
+    }
+
+    function updateEditorCursor() {
+      const canvas = document.getElementById('editorCanvas');
+      const ed = appState.editor;
+      if (ed.isPanning) {
+        canvas.style.cursor = 'grabbing';
+      } else if (ed.tool === 'pan' || appState.spacePressed) {
+        canvas.style.cursor = 'grab';
+      } else if (ed.tool === 'eyedropper') {
+        canvas.style.cursor = 'copy';
+      } else {
+        canvas.style.cursor = 'crosshair';
+      }
+    }
+
+    /**
+     * 외부 화면 포함 스포이트 (Native EyeDropper API)
+     */
+    async function activateScreenEyeDropper() {
+      if (!window.EyeDropper) {
+        showToast('이 브라우저는 외부 화면 스포이트를 지원하지 않습니다. Chrome/Edge에서 이용하거나 캔버스 스포이트를 사용해 주세요.');
+        setEditorTool('eyedropper');
+        return;
+      }
+
+      try {
+        const eyeDropper = new window.EyeDropper();
+        const result = await eyeDropper.open();
+        if (result && result.sRGBHex) {
+          const hex = result.sRGBHex.toUpperCase();
+          selectAndAddColor(hex);
+          setEditorTool('pen');
+          showToast(`화면 색상 추출됨 (${hex})`, hex);
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        showToast('외부 화면 스포이트가 차단되었습니다. Chrome/Edge 새 탭에서 열거나 캔버스 스포이트를 사용해 주세요.');
+        setEditorTool('eyedropper');
+      }
+    }
+
+    function selectAndAddColor(hex) {
+      const normalized = hex.toUpperCase();
+      const ed = appState.editor;
+      ed.color = normalized;
+      if (!ed.palette.includes(normalized)) {
+        ed.palette.push(normalized);
+        savePaletteToStorage();
+      }
+      renderEditorPalette();
+    }
+
+    function addCustomColorFromPicker() {
+      const hex = document.getElementById('customColorInput').value.toUpperCase();
+      selectAndAddColor(hex);
+      setEditorTool('pen');
+      showToast(`팔레트에 색상 추가됨 (${hex})`, hex);
+    }
+
+    function renderEditorPalette() {
+      const ed = appState.editor;
+      const grid = document.getElementById('editorPaletteGrid');
+      document.getElementById('currentColorChip').style.backgroundColor = ed.color;
+      document.getElementById('currentColorHex').textContent = ed.color;
+
+      grid.innerHTML = '';
+      ed.palette.forEach(color => {
+        const isSelected = color.toUpperCase() === ed.color.toUpperCase();
+        const btn = document.createElement('button');
+        btn.title = color;
+        btn.className = `btn-pop w-full aspect-square rounded-xl border-2 transition ${isSelected ? 'border-slate-900 scale-110 shadow-md ring-2 ring-indigo-500/40' : 'border-slate-200 hover:scale-105'}`;
+        btn.style.backgroundColor = color;
+        btn.onclick = () => {
+          ed.color = color.toUpperCase();
+          if (ed.tool === 'eraser' || ed.tool === 'pan') setEditorTool('pen');
+          renderEditorPalette();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function pushUndoState(snapshot) {
+      const ed = appState.editor;
+      ed.undoStack.push(snapshot);
+      if (ed.undoStack.length > 40) ed.undoStack.shift();
+      ed.redoStack = [];
+      updateUndoRedoButtons();
+    }
+
+    function editorUndo() {
+      const ed = appState.editor;
+      if (ed.undoStack.length === 0) return;
+      ed.redoStack.push({ width: ed.width, height: ed.height, grid: [...ed.grid] });
+      const prev = ed.undoStack.pop();
+      ed.width = prev.width;
+      ed.height = prev.height;
+      ed.grid = prev.grid;
+      updateUndoRedoButtons();
+      syncEditorSizeSelect();
+      resizeAndRenderEditorCanvas();
+    }
+
+    function editorRedo() {
+      const ed = appState.editor;
+      if (ed.redoStack.length === 0) return;
+      ed.undoStack.push({ width: ed.width, height: ed.height, grid: [...ed.grid] });
+      const next = ed.redoStack.pop();
+      ed.width = next.width;
+      ed.height = next.height;
+      ed.grid = next.grid;
+      updateUndoRedoButtons();
+      syncEditorSizeSelect();
+      resizeAndRenderEditorCanvas();
+    }
+
+    function updateUndoRedoButtons() {
+      const ed = appState.editor;
+      document.getElementById('btnUndo').disabled = ed.undoStack.length === 0;
+      document.getElementById('btnRedo').disabled = ed.redoStack.length === 0;
+    }
+
+    function toggleEditorGrid() {
+      appState.editor.showGrid = !appState.editor.showGrid;
+      updateGridButtonUI();
+      renderEditorCanvas();
+    }
+
+    function updateGridButtonUI() {
+      const btn = document.getElementById('btnToggleGrid');
+      if (appState.editor.showGrid) {
+        btn.textContent = '격자 ON';
+        btn.className = 'btn-pop flex items-center justify-center py-2 rounded-xl bg-indigo-50 text-indigo-700 text-[11px] font-bold';
+      } else {
+        btn.textContent = '격자 OFF';
+        btn.className = 'btn-pop flex items-center justify-center py-2 rounded-xl bg-slate-100 text-slate-500 text-[11px] font-bold';
+      }
+    }
+
+    function confirmClearCanvas() {
+      const ed = appState.editor;
+      if (!ed.grid.some(c => c !== null)) return;
+      openConfirmModal(
+        '캔버스 비우기',
+        '현재 그려진 모든 픽셀을 지울까요?',
+        '비우기',
+        'bg-rose-600 hover:bg-rose-700',
+        () => {
+          pushUndoState({ width: ed.width, height: ed.height, grid: [...ed.grid] });
+          ed.grid = new Array(ed.width * ed.height).fill(null);
+          renderEditorCanvas();
+          showToast('캔버스를 비웠습니다.');
+        }
+      );
+    }
+
+    function computeNextZoom(current, direction) {
+      const factor = direction > 0 ? 1.25 : 0.8;
+      let next = current * factor;
+      if (next > 0.92 && next < 1.08) next = 1;
+      return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +next.toFixed(2)));
+    }
+
+    function changeEditorZoom(delta) {
+      const ed = appState.editor;
+      ed.zoom = computeNextZoom(ed.zoom, delta);
+      resizeAndRenderEditorCanvas();
+    }
+
+    function resetEditorZoom() {
+      appState.editor.zoom = 1;
+      resizeAndRenderEditorCanvas();
+    }
+
+    function resizeAndRenderEditorCanvas() {
+      const viewport = document.getElementById('editorViewport');
+      const canvas = document.getElementById('editorCanvas');
+      const ed = appState.editor;
+
+      const availSize = Math.max(220, Math.floor(viewport.clientWidth - 20));
+      const baseCell = availSize / Math.max(ed.width, ed.height);
+      const displayW = Math.floor(baseCell * ed.width * ed.zoom);
+      const displayH = Math.floor(baseCell * ed.height * ed.zoom);
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.style.width = displayW + 'px';
+      canvas.style.height = displayH + 'px';
+      canvas.width = displayW * dpr;
+      canvas.height = displayH * dpr;
+
+      document.getElementById('editorZoomLabel').textContent = Math.round(ed.zoom * 100) + '%';
+
+      const overflowsW = displayW > viewport.clientWidth - 16;
+      const overflowsH = displayH > viewport.clientHeight - 16;
+      viewport.classList.toggle('justify-start', overflowsW);
+      viewport.classList.toggle('justify-center', !overflowsW);
+      viewport.classList.toggle('items-start', overflowsH);
+      viewport.classList.toggle('items-center', !overflowsH);
+
+      renderEditorCanvas();
+    }
+
+    function renderEditorCanvas() {
+      const canvas = document.getElementById('editorCanvas');
+      const ctx = canvas.getContext('2d');
+      const ed = appState.editor;
+      const w = canvas.width;
+      const h = canvas.height;
+      const cellW = w / ed.width;
+      const cellH = h / ed.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      for (let y = 0; y < ed.height; y++) {
+        for (let x = 0; x < ed.width; x++) {
+          const color = ed.grid[y * ed.width + x];
+          if (color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(
+              Math.floor(x * cellW),
+              Math.floor(y * cellH),
+              Math.ceil(cellW),
+              Math.ceil(cellH)
+            );
+          }
+        }
+      }
+
+      if (ed.showGrid && Math.min(cellW, cellH) >= 4 * (window.devicePixelRatio || 1)) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = Math.max(1, window.devicePixelRatio || 1);
+        ctx.beginPath();
+        for (let x = 0; x <= ed.width; x++) {
+          const pos = Math.round(x * cellW) + 0.5;
+          ctx.moveTo(pos, 0);
+          ctx.lineTo(pos, h);
+        }
+        for (let y = 0; y <= ed.height; y++) {
+          const pos = Math.round(y * cellH) + 0.5;
+          ctx.moveTo(0, pos);
+          ctx.lineTo(w, pos);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function getEditorCellFromEvent(e) {
+      const canvas = document.getElementById('editorCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const x = Math.floor(((clientX - rect.left) / rect.width) * appState.editor.width);
+      const y = Math.floor(((clientY - rect.top) / rect.height) * appState.editor.height);
+      if (x < 0 || x >= appState.editor.width || y < 0 || y >= appState.editor.height) return null;
+      return { x, y };
+    }
+
+    function floodFill(startX, startY, fillColor) {
+      const ed = appState.editor;
+      const w = ed.width;
+      const h = ed.height;
+      const targetColor = ed.grid[startY * w + startX];
+      if (targetColor === fillColor) return;
+
+      pushUndoState({ width: w, height: h, grid: [...ed.grid] });
+      const stack = [[startX, startY]];
+      const visited = new Set();
+
+      while (stack.length > 0) {
+        const [cx, cy] = stack.pop();
+        const idx = cy * w + cx;
+        if (cx < 0 || cx >= w || cy < 0 || cy >= h) continue;
+        if (visited.has(idx)) continue;
+        if (ed.grid[idx] !== targetColor) continue;
+
+        visited.add(idx);
+        ed.grid[idx] = fillColor;
+
+        stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+      }
+      renderEditorCanvas();
+    }
+
+    function applyEditorAction(cell, isFirstClick, forceEyedropper = false) {
+      const ed = appState.editor;
+      const idx = cell.y * ed.width + cell.x;
+
+      if (forceEyedropper || (ed.tool === 'eyedropper' && isFirstClick)) {
+        const picked = ed.grid[idx];
+        if (picked) {
+          selectAndAddColor(picked);
+          setEditorTool('pen');
+          showToast(`캔버스 색상 추출됨 (${picked.toUpperCase()})`, picked);
+        } else {
+          showToast('빈 칸입니다. 색상이 있는 픽셀을 클릭해 주세요.');
+        }
+        return;
+      }
+
+      if (ed.tool === 'pen') {
+        if (ed.grid[idx] !== ed.color) {
+          ed.grid[idx] = ed.color;
+          renderEditorCanvas();
+        }
+      } else if (ed.tool === 'eraser') {
+        if (ed.grid[idx] !== null) {
+          ed.grid[idx] = null;
+          renderEditorCanvas();
+        }
+      } else if (ed.tool === 'bucket' && isFirstClick) {
+        floodFill(cell.x, cell.y, ed.color);
+      }
+    }
+
+    // 에디터 포인터 & 휠 이벤트
+    const editorCanvasEl = document.getElementById('editorCanvas');
+    const editorViewportEl = document.getElementById('editorViewport');
+
+    editorViewportEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      changeEditorZoom(e.deltaY < 0 ? 0.25 : -0.25);
+    }, { passive: false });
+
+    function onEditorPointerDown(e) {
+      e.preventDefault();
+      const ed = appState.editor;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      if (ed.tool === 'pan' || appState.spacePressed || e.button === 1) {
+        ed.isPanning = true;
+        ed.panStartX = clientX;
+        ed.panStartY = clientY;
+        ed.scrollStartLeft = editorViewportEl.scrollLeft;
+        ed.scrollStartTop = editorViewportEl.scrollTop;
+        updateEditorCursor();
+        return;
+      }
+
+      const cell = getEditorCellFromEvent(e);
+      if (!cell) return;
+
+      if (e.altKey) {
+        applyEditorAction(cell, true, true);
+        return;
+      }
+
+      if (ed.tool === 'pen' || ed.tool === 'eraser') {
+        ed.isDrawing = true;
+        ed.strokeSnapshot = { width: ed.width, height: ed.height, grid: [...ed.grid] };
+      }
+      applyEditorAction(cell, true, false);
+    }
+
+    function onEditorPointerMove(e) {
+      const ed = appState.editor;
+      if (ed.isPanning) {
+        e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        editorViewportEl.scrollLeft = ed.scrollStartLeft - (clientX - ed.panStartX);
+        editorViewportEl.scrollTop = ed.scrollStartTop - (clientY - ed.panStartY);
+        return;
+      }
+      if (!ed.isDrawing) return;
+      e.preventDefault();
+      const cell = getEditorCellFromEvent(e);
+      if (cell) applyEditorAction(cell, false, false);
+    }
+
+    function onEditorPointerUp() {
+      const ed = appState.editor;
+      if (ed.isPanning) {
+        ed.isPanning = false;
+        updateEditorCursor();
+      }
+      if (ed.isDrawing) {
+        ed.isDrawing = false;
+        if (ed.strokeSnapshot && ed.strokeSnapshot.grid.some((v, i) => v !== ed.grid[i])) {
+          pushUndoState(ed.strokeSnapshot);
+        }
+        ed.strokeSnapshot = null;
+      }
+    }
+
+    editorCanvasEl.addEventListener('mousedown', onEditorPointerDown);
+    window.addEventListener('mousemove', onEditorPointerMove);
+    window.addEventListener('mouseup', onEditorPointerUp);
+    editorCanvasEl.addEventListener('touchstart', onEditorPointerDown, { passive: false });
+    window.addEventListener('touchmove', onEditorPointerMove, { passive: false });
+    window.addEventListener('touchend', onEditorPointerUp);
+
+    function saveCurrentArtwork() {
+      const ed = appState.editor;
+      const hasPixels = ed.grid.some(c => c !== null);
+      if (!hasPixels) {
+        showToast('최소 1개 이상의 픽셀을 그려주세요!');
+        return;
+      }
+
+      const autoCrop = document.getElementById('autoCropCheckbox').checked;
+      let finalW = ed.width;
+      let finalH = ed.height;
+      let finalGrid = [...ed.grid];
+      let wasCropped = false;
+
+      if (autoCrop) {
+        const res = cropGridToBounds(ed.width, ed.height, ed.grid);
+        finalW = res.width;
+        finalH = res.height;
+        finalGrid = res.grid;
+        wasCropped = res.cropped;
+      }
+
+      const rawTitle = document.getElementById('editorTitleInput').value.trim();
+      const title = rawTitle || `내 픽셀아트 #${appState.artworks.length + 1}`;
+
+      if (ed.editingId) {
+        const idx = appState.artworks.findIndex(a => a.id === ed.editingId);
+        if (idx !== -1) {
+          const prev = appState.artworks[idx];
+          const sameDims = prev.width === finalW && prev.height === finalH;
+          const newProgress = sameDims && prev.progress
+            ? prev.progress.map((done, i) => (finalGrid[i] && prev.grid[i] === finalGrid[i] ? done : false))
+            : new Array(finalW * finalH).fill(false);
+
+          appState.artworks[idx] = {
+            ...prev,
+            title,
+            width: finalW,
+            height: finalH,
+            size: Math.max(finalW, finalH),
+            grid: finalGrid,
+            progress: newProgress,
+            updatedAt: Date.now()
+          };
+        }
+        showToast(wasCropped
+          ? `여백을 자동 정리해 ${finalW} × ${finalH} 크기로 저장했습니다!`
+          : '작품이 수정되어 저장되었습니다!'
+        );
+      } else {
+        const newArt = {
+          id: 'art_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          title,
+          width: finalW,
+          height: finalH,
+          size: Math.max(finalW, finalH),
+          grid: finalGrid,
+          progress: new Array(finalW * finalH).fill(false),
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        appState.artworks.unshift(newArt);
+        showToast(wasCropped
+          ? `여백을 자동 정리해 ${finalW} × ${finalH} 크기로 저장했습니다!`
+          : '새 작품이 저장되었습니다! 이제 플레이해 보세요.'
+        );
+      }
+
+      saveArtworksToStorage();
+      goToGallery();
+    }
+
+    // =========================================================================
+    // 6. 플레이 모드 (No.Draw 숫자 색칠하기) 로직
+    // =========================================================================
+    function openPlayMode(artworkId) {
+      const art = appState.artworks.find(a => a.id === artworkId);
+      if (!art) return;
+
+      const pl = appState.play;
+      pl.artworkId = art.id;
+      pl.width = art.width || art.size || 16;
+      pl.height = art.height || art.size || 16;
+      pl.grid = [...art.grid];
+      pl.progress = art.progress ? [...art.progress] : new Array(pl.width * pl.height).fill(false);
+      pl.zoom = 1;
+      pl.panMode = false;
+      pl.isPanning = false;
+      pl.isColoring = false;
+
+      // 고유 색상 -> 번호(1, 2, 3...) 매핑 생성
+      const colorToNum = new Map();
+      const colorMap = [];
+      const cellNumbers = new Array(pl.grid.length).fill(0);
+
+      for (let i = 0; i < pl.grid.length; i++) {
+        const c = pl.grid[i];
+        if (!c) continue;
+        const key = c.toUpperCase();
+        if (!colorToNum.has(key)) {
+          const num = colorMap.length + 1;
+          colorToNum.set(key, num);
+          colorMap.push({ num, color: key, total: 0, remaining: 0 });
+        }
+        const num = colorToNum.get(key);
+        cellNumbers[i] = num;
+        const entry = colorMap[num - 1];
+        entry.total++;
+        if (!pl.progress[i]) entry.remaining++;
+      }
+
+      pl.colorMap = colorMap;
+      pl.cellNumbers = cellNumbers;
+
+      const firstIncomplete = colorMap.find(c => c.remaining > 0);
+      pl.selectedNum = firstIncomplete ? firstIncomplete.num : (colorMap[0] ? colorMap[0].num : 1);
+      pl.isCompleted = !firstIncomplete && colorMap.length > 0;
+
+      document.getElementById('playArtworkTitle').textContent = art.title;
+      document.getElementById('playDimBadge').textContent = `${pl.width} × ${pl.height}`;
+      switchView('play');
+      updatePlayPanButtonUI();
+      updatePlayCursor();
+      updatePlayProgressUI();
+      renderPlayPalette();
+      resizeAndRenderPlayCanvas();
+    }
+
+    function confirmResetCurrentPlay() {
+      const pl = appState.play;
+      const art = appState.artworks.find(a => a.id === pl.artworkId);
+      if (!art) return;
+      openConfirmModal(
+        '처음부터 다시 색칠하기',
+        `"${art.title}"의 색칠 진행 상황을 초기화하고 처음부터 다시 플레이할까요?`,
+        '다시하기',
+        'bg-amber-500 hover:bg-amber-600',
+        () => {
+          art.progress = new Array(pl.width * pl.height).fill(false);
+          saveArtworksToStorage();
+          openPlayMode(art.id);
+          showToast('진행 상황이 초기화되었습니다.');
+        }
+      );
+    }
+
+    function togglePlayPanMode() {
+      appState.play.panMode = !appState.play.panMode;
+      updatePlayPanButtonUI();
+      updatePlayCursor();
+    }
+
+    function updatePlayPanButtonUI() {
+      const btn = document.getElementById('btnPlayPanToggle');
+      if (appState.play.panMode) {
+        btn.className = 'btn-pop inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-sm';
+      } else {
+        btn.className = 'btn-pop inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs';
+      }
+    }
+
+    function updatePlayCursor() {
+      const canvas = document.getElementById('playCanvas');
+      const pl = appState.play;
+      if (pl.isPanning) {
+        canvas.style.cursor = 'grabbing';
+      } else if (pl.panMode || appState.spacePressed) {
+        canvas.style.cursor = 'grab';
+      } else {
+        canvas.style.cursor = 'pointer';
+      }
+    }
+
+    function changePlayZoom(delta) {
+      const pl = appState.play;
+      pl.zoom = computeNextZoom(pl.zoom, delta);
+      resizeAndRenderPlayCanvas();
+    }
+
+    function resetPlayZoom() {
+      appState.play.zoom = 1;
+      resizeAndRenderPlayCanvas();
+    }
+
+    function resizeAndRenderPlayCanvas() {
+      const viewport = document.getElementById('playViewport');
+      const canvas = document.getElementById('playCanvas');
+      const pl = appState.play;
+
+      const availSize = Math.max(240, Math.floor(viewport.clientWidth - 20));
+      const baseCell = availSize / Math.max(pl.width, pl.height);
+      const displayW = Math.floor(baseCell * pl.width * pl.zoom);
+      const displayH = Math.floor(baseCell * pl.height * pl.zoom);
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.style.width = displayW + 'px';
+      canvas.style.height = displayH + 'px';
+      canvas.width = displayW * dpr;
+      canvas.height = displayH * dpr;
+
+      document.getElementById('playZoomLabel').textContent = Math.round(pl.zoom * 100) + '%';
+
+      const overflowsW = displayW > viewport.clientWidth - 16;
+      const overflowsH = displayH > viewport.clientHeight - 16;
+      viewport.classList.toggle('justify-start', overflowsW);
+      viewport.classList.toggle('justify-center', !overflowsW);
+      viewport.classList.toggle('items-start', overflowsH);
+      viewport.classList.toggle('items-center', !overflowsH);
+
+      renderPlayCanvas();
+    }
+
+    function renderPlayCanvas() {
+      const canvas = document.getElementById('playCanvas');
+      const ctx = canvas.getContext('2d');
+      const pl = appState.play;
+      const w = canvas.width;
+      const h = canvas.height;
+      const cellW = w / pl.width;
+      const cellH = h / pl.height;
+      const dpr = window.devicePixelRatio || 1;
+      const cssCell = Math.min(cellW, cellH) / dpr;
+      const showNumbers = cssCell >= 10;
+      const showBorders = cssCell >= 5;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (showNumbers) {
+        const fontSize = Math.max(9, Math.floor(Math.min(cellW, cellH) * 0.45));
+        ctx.font = `800 ${fontSize}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+      }
+
+      for (let y = 0; y < pl.height; y++) {
+        for (let x = 0; x < pl.width; x++) {
+          const idx = y * pl.width + x;
+          const color = pl.grid[idx];
+          const num = pl.cellNumbers[idx];
+          const px = Math.floor(x * cellW);
+          const py = Math.floor(y * cellH);
+          const cw = Math.ceil(cellW);
+          const ch = Math.ceil(cellH);
+
+          if (!color) {
+            ctx.fillStyle = '#F8FAFC';
+            ctx.fillRect(px, py, cw, ch);
+            continue;
+          }
+
+          if (pl.progress[idx]) {
+            ctx.fillStyle = color;
+            ctx.fillRect(px, py, cw, ch);
+          } else {
+            const isHighlighted = !pl.isCompleted && num === pl.selectedNum;
+            ctx.fillStyle = isHighlighted ? '#94A3B8' : '#FFFFFF';
+            ctx.fillRect(px, py, cw, ch);
+
+            if (showBorders) {
+              ctx.strokeStyle = isHighlighted ? '#475569' : '#E2E8F0';
+              ctx.lineWidth = Math.max(1, dpr);
+              ctx.strokeRect(px + 0.5, py + 0.5, cw - 1, ch - 1);
+            }
+
+            if (showNumbers) {
+              ctx.fillStyle = isHighlighted ? '#0F172A' : '#64748B';
+              ctx.fillText(String(num), px + cellW / 2, py + cellH / 2 + 1);
+            }
+          }
+        }
+      }
+    }
+
+    function renderPlayPalette() {
+      const pl = appState.play;
+      const bar = document.getElementById('playPaletteBar');
+      bar.innerHTML = '';
+
+      pl.colorMap.forEach(item => {
+        const isSelected = item.num === pl.selectedNum && item.remaining > 0;
+        const isDone = item.remaining === 0;
+        const textColor = getContrastTextColor(item.color);
+
+        const btn = document.createElement('button');
+        btn.className = `btn-pop relative shrink-0 flex flex-col items-center justify-center w-14 h-16 rounded-2xl border-2 transition ${
+          isSelected
+            ? 'border-slate-900 scale-105 shadow-md ring-2 ring-indigo-500/40'
+            : isDone
+            ? 'border-slate-200 opacity-50'
+            : 'border-slate-200 hover:scale-105'
+        }`;
+        btn.style.backgroundColor = item.color;
+        btn.style.color = textColor;
+
+        btn.innerHTML = `
+          <span class="text-base font-extrabold leading-none">${item.num}</span>
+          <span class="text-[10px] font-bold mt-1 opacity-90">
+            ${isDone ? '✓ 완료' : item.remaining + '칸'}
+          </span>
+        `;
+
+        btn.onclick = () => {
+          pl.selectedNum = item.num;
+          if (pl.panMode) {
+            pl.panMode = false;
+            updatePlayPanButtonUI();
+            updatePlayCursor();
+          }
+          renderPlayPalette();
+          renderPlayCanvas();
+        };
+
+        bar.appendChild(btn);
+      });
+    }
+
+    function tryColorPlayCell(e) {
+      const pl = appState.play;
+      if (pl.isCompleted) return;
+
+      const canvas = document.getElementById('playCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      const x = Math.floor(((clientX - rect.left) / rect.width) * pl.width);
+      const y = Math.floor(((clientY - rect.top) / rect.height) * pl.height);
+      if (x < 0 || x >= pl.width || y < 0 || y >= pl.height) return;
+
+      const idx = y * pl.width + x;
+      if (!pl.grid[idx] || pl.progress[idx]) return;
+      if (pl.cellNumbers[idx] !== pl.selectedNum) return;
+
+      pl.progress[idx] = true;
+      const colorEntry = pl.colorMap[pl.selectedNum - 1];
+      if (colorEntry) colorEntry.remaining--;
+
+      const art = appState.artworks.find(a => a.id === pl.artworkId);
+      if (art) {
+        art.progress = [...pl.progress];
+        saveArtworksToStorage();
+      }
+
+      if (colorEntry && colorEntry.remaining === 0) {
+        const nextIncomplete = pl.colorMap.find(c => c.remaining > 0);
+        if (nextIncomplete) {
+          pl.selectedNum = nextIncomplete.num;
+        }
+      }
+
+      const allDone = pl.colorMap.every(c => c.remaining === 0);
+      if (allDone && !pl.isCompleted) {
+        pl.isCompleted = true;
+        playPopSound(true);
+        launchConfetti();
+        showToast('축하합니다! 픽셀아트를 100% 완성했습니다!');
+      } else {
+        playPopSound(false);
+      }
+
+      updatePlayProgressUI();
+      renderPlayPalette();
+      renderPlayCanvas();
+    }
+
+    function updatePlayProgressUI() {
+      const pl = appState.play;
+      let total = 0;
+      let done = 0;
+      for (let i = 0; i < pl.grid.length; i++) {
+        if (pl.grid[i]) {
+          total++;
+          if (pl.progress[i]) done++;
+        }
+      }
+      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('playProgressBar').style.width = percent + '%';
+      document.getElementById('playProgressText').textContent = percent + '%';
+
+      const completeBanner = document.getElementById('playCompleteBanner');
+      const downloadBtn = document.getElementById('btnDownloadPng');
+      if (pl.isCompleted) {
+        completeBanner.classList.remove('hidden');
+        downloadBtn.classList.remove('hidden');
+      } else {
+        completeBanner.classList.add('hidden');
+        downloadBtn.classList.add('hidden');
+      }
+    }
+
+    function downloadFinishedPng() {
+      const pl = appState.play;
+      const art = appState.artworks.find(a => a.id === pl.artworkId);
+      if (!art) return;
+
+      const exportScale = Math.max(4, Math.floor(1024 / Math.max(pl.width, pl.height)));
+      const offscreen = document.createElement('canvas');
+      offscreen.width = pl.width * exportScale;
+      offscreen.height = pl.height * exportScale;
+      const ctx = offscreen.getContext('2d');
+
+      for (let y = 0; y < pl.height; y++) {
+        for (let x = 0; x < pl.width; x++) {
+          const color = pl.grid[y * pl.width + x];
+          if (color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x * exportScale, y * exportScale, exportScale, exportScale);
+          }
+        }
+      }
+
+      const link = document.createElement('a');
+      link.download = `${art.title.replace(/[^a-zA-Z0-9가-힣_-]/g, '_')}.png`;
+      link.href = offscreen.toDataURL('image/png');
+      link.click();
+      showToast('PNG 이미지가 다운로드되었습니다!');
+    }
+
+    // 플레이 캔버스 포인터 & 휠 이벤트
+    const playCanvasEl = document.getElementById('playCanvas');
+    const playViewportEl = document.getElementById('playViewport');
+
+    playViewportEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      changePlayZoom(e.deltaY < 0 ? 0.25 : -0.25);
+    }, { passive: false });
+
+    function onPlayPointerDown(e) {
+      e.preventDefault();
+      const pl = appState.play;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      if (pl.panMode || appState.spacePressed || e.button === 1) {
+        pl.isPanning = true;
+        pl.panStartX = clientX;
+        pl.panStartY = clientY;
+        pl.scrollStartLeft = playViewportEl.scrollLeft;
+        pl.scrollStartTop = playViewportEl.scrollTop;
+        updatePlayCursor();
+        return;
+      }
+
+      pl.isColoring = true;
+      tryColorPlayCell(e);
+    }
+
+    function onPlayPointerMove(e) {
+      const pl = appState.play;
+      if (pl.isPanning) {
+        e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        playViewportEl.scrollLeft = pl.scrollStartLeft - (clientX - pl.panStartX);
+        playViewportEl.scrollTop = pl.scrollStartTop - (clientY - pl.panStartY);
+        return;
+      }
+      if (!pl.isColoring) return;
+      e.preventDefault();
+      tryColorPlayCell(e);
+    }
+
+    function onPlayPointerUp() {
+      const pl = appState.play;
+      if (pl.isPanning) {
+        pl.isPanning = false;
+        updatePlayCursor();
+      }
+      pl.isColoring = false;
+    }
+
+    playCanvasEl.addEventListener('mousedown', onPlayPointerDown);
+    window.addEventListener('mousemove', onPlayPointerMove);
+    window.addEventListener('mouseup', onPlayPointerUp);
+    playCanvasEl.addEventListener('touchstart', onPlayPointerDown, { passive: false });
+    window.addEventListener('touchmove', onPlayPointerMove, { passive: false });
+    window.addEventListener('touchend', onPlayPointerUp);
+
+    // =========================================================================
+    // 7. 키보드 단축키 & 창 리사이즈 대응
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+      if (e.code === 'Space' && (appState.view === 'editor' || appState.view === 'play')) {
+        e.preventDefault();
+        if (!appState.spacePressed) {
+          appState.spacePressed = true;
+          if (appState.view === 'editor') updateEditorCursor();
+          if (appState.view === 'play') updatePlayCursor();
+        }
+        return;
+      }
+
+      if (appState.view === 'editor') {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) editorRedo();
+          else editorUndo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          editorRedo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+          e.preventDefault();
+          copyEditorAsImage();
+        }
+      } else if (appState.view === 'play') {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+          e.preventDefault();
+          copyPlayAsImage();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        appState.spacePressed = false;
+        if (appState.view === 'editor') updateEditorCursor();
+        if (appState.view === 'play') updatePlayCursor();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (appState.view === 'editor') resizeAndRenderEditorCanvas();
+      if (appState.view === 'play') resizeAndRenderPlayCanvas();
+    });
+
+    // =========================================================================
+    // 8. 완성 축하 폭죽 (Confetti) 애니메이션
+    // =========================================================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove('hidden');
+
+      const ctx = canvas.getContext('2d');
+      const colors = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 5,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2
+      }));
+
+      let frames = 0;
+      function tick() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (frames < 150) {
+          requestAnimationFrame(tick);
+        } else {
+          canvas.classList.add('hidden');
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 8.5 이미지 복사(Copy) & 붙여넣기/픽셀화(Paste & Quantize) 기능
+    // =========================================================================
+    const imageImportState = {
+      sourceImage: null,
+      maxSize: 32,
+      colorLimit: 12, // 0 = 원본 유지
+      removeWhiteBg: false,
+      resultWidth: 0,
+      resultHeight: 0,
+      resultGrid: []
+    };
+
+    /**
+     * 픽셀 그리드를 선명한 PNG Blob으로 변환하여 클립보드에 복사합니다.
+     */
+    async function copyGridAsImageToClipboard(width, height, grid) {
+      if (!grid || !grid.some(c => c !== null)) {
+        showToast('복사할 픽셀아트가 비어 있습니다.');
+        return;
+      }
+
+      const scale = Math.max(4, Math.floor(1024 / Math.max(width, height)));
+      const offscreen = document.createElement('canvas');
+      offscreen.width = width * scale;
+      offscreen.height = height * scale;
+      const ctx = offscreen.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const color = grid[y * width + x];
+          if (color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x * scale, y * scale, scale, scale);
+          }
+        }
+      }
+
+      try {
+        const blob = await new Promise((resolve) => offscreen.toBlob(resolve, 'image/png'));
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('이미지가 클립보드에 복사되었습니다!');
+        } else {
+          showToast('이 브라우저에서는 이미지 클립보드 복사가 제한됩니다.');
+        }
+      } catch (err) {
+        showToast('클립보드 복사 권한이 차단되었습니다. (HTTPS 또는 새 탭에서 시도해 주세요)');
+      }
+    }
+
+    function copyEditorAsImage() {
+      const ed = appState.editor;
+      copyGridAsImageToClipboard(ed.width, ed.height, ed.grid);
+    }
+
+    function copyPlayAsImage() {
+      const pl = appState.play;
+      copyGridAsImageToClipboard(pl.width, pl.height, pl.grid);
+    }
+
+    function copyArtworkAsImage(id) {
+      const art = appState.artworks.find(a => a.id === id);
+      if (!art) return;
+      copyGridAsImageToClipboard(art.width || art.size || 16, art.height || art.size || 16, art.grid);
+    }
+
+    /**
+     * 버튼 클릭으로 클립보드에서 이미지 읽기
+     */
+    async function pasteImageFromClipboard() {
+      if (navigator.clipboard && navigator.clipboard.read) {
+        try {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const imageType = item.types.find(t => t.startsWith('image/'));
+            if (imageType) {
+              const blob = await item.getType(imageType);
+              loadBlobIntoImportModal(blob);
+              return;
+            }
+          }
+          showToast('클립보드에 복사된 이미지가 없습니다. 이미지를 복사한 뒤 Ctrl+V 해보세요!');
+        } catch (err) {
+          showToast('Ctrl+V를 누르거나 "이미지 열기"로 파일을 선택해 주세요.');
+        }
+      } else {
+        showToast('Ctrl+V를 누르거나 "이미지 열기"로 파일을 선택해 주세요.');
+      }
+    }
+
+    function triggerImageFilePicker() {
+      const input = document.getElementById('imageFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('imageFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file && file.type.startsWith('image/')) {
+        loadBlobIntoImportModal(file);
+      }
+    });
+
+    // 전역 paste 이벤트 (에디터 모드에서 Ctrl+V / Cmd+V 지원)
+    window.addEventListener('paste', (e) => {
+      if (appState.view !== 'editor') return;
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith('image/')) {
+          e.preventDefault();
+          const blob = items[i].getAsFile();
+          if (blob) loadBlobIntoImportModal(blob);
+          return;
+        }
+      }
+    });
+
+    // 에디터 캔버스 드래그 앤 드롭 지원
+    const editorDropOverlay = document.getElementById('editorDropOverlay');
+    editorViewportEl.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      editorDropOverlay.classList.remove('hidden');
+    });
+    editorViewportEl.addEventListener('dragleave', (e) => {
+      if (!editorViewportEl.contains(e.relatedTarget)) {
+        editorDropOverlay.classList.add('hidden');
+      }
+    });
+    editorViewportEl.addEventListener('drop', (e) => {
+      e.preventDefault();
+      editorDropOverlay.classList.add('hidden');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        loadBlobIntoImportModal(file);
+      } else {
+        showToast('이미지 파일만 불러올 수 있습니다.');
+      }
+    });
+
+    function loadBlobIntoImportModal(blob) {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        imageImportState.sourceImage = img;
+        const maxOrig = Math.max(img.width, img.height);
+        imageImportState.maxSize = maxOrig <= MAX_CANVAS_DIM ? maxOrig : 64;
+        imageImportState.colorLimit = maxOrig <= 32 ? 0 : 16;
+        imageImportState.removeWhiteBg = false;
+
+        document.getElementById('importSourceInfo').textContent = `원본 크기: ${img.width} × ${img.height} px`;
+        document.getElementById('importSizeSlider').value = imageImportState.maxSize;
+        document.getElementById('importRemoveWhiteBg').checked = false;
+
+        const exactBtn = document.getElementById('btnImportExactSize');
+        if (maxOrig <= MAX_CANVAS_DIM) {
+          exactBtn.classList.remove('hidden');
+          exactBtn.textContent = `원본 그대로 (${img.width}×${img.height})`;
+        } else {
+          exactBtn.classList.add('hidden');
+        }
+
+        updateImportColorButtonsUI();
+        processAndPreviewImportedImage();
+
+        const modal = document.getElementById('imageImportModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast('이미지를 불러오는 데 실패했습니다.');
+      };
+      img.src = url;
+    }
+
+    function closeImageImportModal() {
+      const modal = document.getElementById('imageImportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      imageImportState.sourceImage = null;
+    }
+
+    function setImportMaxSize(size) {
+      imageImportState.maxSize = Math.min(MAX_CANVAS_DIM, Math.max(8, size));
+      document.getElementById('importSizeSlider').value = imageImportState.maxSize;
+      processAndPreviewImportedImage();
+    }
+
+    function setImportExactSize() {
+      if (!imageImportState.sourceImage) return;
+      const maxOrig = Math.max(imageImportState.sourceImage.width, imageImportState.sourceImage.height);
+      setImportMaxSize(Math.min(MAX_CANVAS_DIM, maxOrig));
+    }
+
+    function setImportColorLimit(limit) {
+      imageImportState.colorLimit = limit;
+      updateImportColorButtonsUI();
+      processAndPreviewImportedImage();
+    }
+
+    function updateImportColorButtonsUI() {
+      const limit = imageImportState.colorLimit;
+      document.getElementById('importColorCountValue').textContent = limit === 0 ? '원본 유지' : `${limit}색`;
+      document.querySelectorAll('.import-color-btn').forEach(btn => {
+        const isActive = parseInt(btn.dataset.qcolor, 10) === limit;
+        btn.className = isActive
+          ? 'import-color-btn btn-pop px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold shadow-xs'
+          : 'import-color-btn btn-pop px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold';
+      });
+    }
+
+    document.getElementById('importSizeSlider').addEventListener('input', (e) => {
+      imageImportState.maxSize = parseInt(e.target.value, 10);
+      processAndPreviewImportedImage();
+    });
+
+    document.getElementById('importRemoveWhiteBg').addEventListener('change', (e) => {
+      imageImportState.removeWhiteBg = e.target.checked;
+      processAndPreviewImportedImage();
+    });
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    /**
+     * 고속 K-means 색상 양자화 (256×256 대용량에서도 빠르도록 샘플링 적용)
+     */
+    function quantizePixelsKMeans(pixels, k) {
+      const valid = pixels.filter(p => p !== null);
+      if (valid.length === 0 || k <= 0) return pixels;
+
+      // 256×256 등 대형 이미지에서는 최대 3,500개 픽셀을 균등 샘플링하여 중심점 계산
+      const sampleStep = Math.max(1, Math.floor(valid.length / 3500));
+      const samples = [];
+      const uniqueMap = new Map();
+      for (let i = 0; i < valid.length; i += sampleStep) {
+        const p = valid[i];
+        samples.push(p);
+        const key = (p[0] << 16) | (p[1] << 8) | p[2];
+        if (!uniqueMap.has(key)) uniqueMap.set(key, p);
+      }
+
+      const uniqueColors = Array.from(uniqueMap.values());
+      if (uniqueColors.length <= k && sampleStep === 1) {
+        return pixels.map(p => (p ? rgbToHex(p[0], p[1], p[2]) : null));
+      }
+
+      const actualK = Math.min(k, uniqueColors.length);
+      const centroids = [];
+      for (let i = 0; i < actualK; i++) {
+        const idx = Math.floor((i * uniqueColors.length) / actualK);
+        centroids.push([...uniqueColors[idx]]);
+      }
+
+      // 8회 반복 클러스터링
+      for (let iter = 0; iter < 8; iter++) {
+        const sums = Array.from({ length: actualK }, () => [0, 0, 0, 0]);
+        for (let i = 0; i < samples.length; i++) {
+          const p = samples[i];
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          for (let c = 0; c < actualK; c++) {
+            const dr = p[0] - centroids[c][0];
+            const dg = p[1] - centroids[c][1];
+            const db = p[2] - centroids[c][2];
+            const dist = dr * dr + dg * dg + db * db;
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = c;
+            }
+          }
+          sums[bestIdx][0] += p[0];
+          sums[bestIdx][1] += p[1];
+          sums[bestIdx][2] += p[2];
+          sums[bestIdx][3] += 1;
+        }
+        for (let c = 0; c < actualK; c++) {
+          if (sums[c][3] > 0) {
+            centroids[c][0] = sums[c][0] / sums[c][3];
+            centroids[c][1] = sums[c][1] / sums[c][3];
+            centroids[c][2] = sums[c][2] / sums[c][3];
+          }
+        }
+      }
+
+      const centroidHex = centroids.map(c => rgbToHex(c[0], c[1], c[2]));
+      return pixels.map(p => {
+        if (!p) return null;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let c = 0; c < actualK; c++) {
+          const dr = p[0] - centroids[c][0];
+          const dg = p[1] - centroids[c][1];
+          const db = p[2] - centroids[c][2];
+          const dist = dr * dr + dg * dg + db * db;
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = c;
+          }
+        }
+        return centroidHex[bestIdx];
+      });
+    }
+
+    function processAndPreviewImportedImage() {
+      const img = imageImportState.sourceImage;
+      if (!img) return;
+
+      const maxDim = imageImportState.maxSize;
+      document.getElementById('importSizeValue').textContent = `${maxDim} px`;
+
+      let targetW, targetH;
+      if (img.width >= img.height) {
+        targetW = maxDim;
+        targetH = Math.max(1, Math.round((img.height / img.width) * maxDim));
+      } else {
+        targetH = maxDim;
+        targetW = Math.max(1, Math.round((img.width / img.height) * maxDim));
+      }
+
+      const off = document.createElement('canvas');
+      off.width = targetW;
+      off.height = targetH;
+      const ctx = off.getContext('2d');
+      ctx.imageSmoothingEnabled = img.width > targetW * 2;
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const imgData = ctx.getImageData(0, 0, targetW, targetH).data;
+      const rawPixels = new Array(targetW * targetH).fill(null);
+
+      for (let i = 0; i < targetW * targetH; i++) {
+        const r = imgData[i * 4];
+        const g = imgData[i * 4 + 1];
+        const b = imgData[i * 4 + 2];
+        const a = imgData[i * 4 + 3];
+
+        if (a < 128) continue;
+        rawPixels[i] = [r, g, b];
+      }
+
+      // 옵션이 켜진 경우에만 이미지 테두리와 연결된 바깥쪽 흰색 배경 제거 (안쪽 흰색은 유지)
+      if (imageImportState.removeWhiteBg) {
+        const isNearWhite = (p) => p && p[0] > 242 && p[1] > 242 && p[2] > 242;
+        const visited = new Uint8Array(targetW * targetH);
+        const queue = [];
+
+        const tryEnqueue = (x, y) => {
+          const idx = y * targetW + x;
+          if (!visited[idx] && isNearWhite(rawPixels[idx])) {
+            visited[idx] = 1;
+            queue.push(idx);
+          }
+        };
+
+        for (let x = 0; x < targetW; x++) {
+          tryEnqueue(x, 0);
+          tryEnqueue(x, targetH - 1);
+        }
+        for (let y = 0; y < targetH; y++) {
+          tryEnqueue(0, y);
+          tryEnqueue(targetW - 1, y);
+        }
+
+        let head = 0;
+        while (head < queue.length) {
+          const idx = queue[head++];
+          rawPixels[idx] = null;
+          const cx = idx % targetW;
+          const cy = Math.floor(idx / targetW);
+          if (cx > 0) tryEnqueue(cx - 1, cy);
+          if (cx < targetW - 1) tryEnqueue(cx + 1, cy);
+          if (cy > 0) tryEnqueue(cx, cy - 1);
+          if (cy < targetH - 1) tryEnqueue(cx, cy + 1);
+        }
+      }
+
+      const finalGrid = imageImportState.colorLimit > 0
+        ? quantizePixelsKMeans(rawPixels, imageImportState.colorLimit)
+        : rawPixels.map(p => (p ? rgbToHex(p[0], p[1], p[2]) : null));
+
+      imageImportState.resultWidth = targetW;
+      imageImportState.resultHeight = targetH;
+      imageImportState.resultGrid = finalGrid;
+
+      const uniqueCount = new Set(finalGrid.filter(Boolean)).size;
+      document.getElementById('importResultBadge').textContent = `${targetW} × ${targetH} · ${uniqueCount}색`;
+
+      // 미리보기 캔버스 렌더링
+      const preview = document.getElementById('importPreviewCanvas');
+      const cellPx = Math.max(1, Math.floor(256 / Math.max(targetW, targetH)));
+      preview.width = targetW * cellPx;
+      preview.height = targetH * cellPx;
+      const pCtx = preview.getContext('2d');
+      pCtx.clearRect(0, 0, preview.width, preview.height);
+
+      for (let y = 0; y < targetH; y++) {
+        for (let x = 0; x < targetW; x++) {
+          const color = finalGrid[y * targetW + x];
+          if (color) {
+            pCtx.fillStyle = color;
+            pCtx.fillRect(x * cellPx, y * cellPx, cellPx, cellPx);
+          }
+        }
+      }
+    }
+
+    function applyImportedImageToCanvas() {
+      const ed = appState.editor;
+      const { resultWidth, resultHeight, resultGrid } = imageImportState;
+      if (!resultWidth || !resultHeight) return;
+
+      pushUndoState({ width: ed.width, height: ed.height, grid: [...ed.grid] });
+      ed.width = resultWidth;
+      ed.height = resultHeight;
+      ed.grid = [...resultGrid];
+      ed.zoom = 1;
+
+      // 사용된 색상을 팔레트에 자동 추가 (최대 32개까지)
+      const usedColors = Array.from(new Set(resultGrid.filter(Boolean)));
+      let addedCount = 0;
+      usedColors.forEach(hex => {
+        if (!ed.palette.includes(hex) && addedCount < 32) {
+          ed.palette.push(hex);
+          addedCount++;
+        }
+      });
+      if (addedCount > 0) {
+        savePaletteToStorage();
+        renderEditorPalette();
+      }
+
+      syncEditorSizeSelect();
+      resizeAndRenderEditorCanvas();
+      closeImageImportModal();
+      showToast(`이미지를 ${resultWidth} × ${resultHeight} 픽셀아트로 변환해 적용했습니다!`);
+    }
+
+    // =========================================================================
+    // 9. 앱 초기화
+    // =========================================================================
+    window.onload = function () {
+      loadFromStorage();
+      goToGallery();
+    };
+  </script>
+</body>
+</html>
