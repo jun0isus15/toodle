@@ -9,8 +9,8 @@
   "workers_dev": false,
   "preview_urls": false,
 
-  // 아직 만들지 않았다. wrangler d1 create toodle-stats 로 나온 값을 여기와 ../manage/wrangler.jsonc 에 넣는다.
-  "d1_databases": [{ "binding": "STATS", "database_name": "toodle-stats", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  // ../manage/wrangler.jsonc 와 같은 데이터베이스.
+  "d1_databases": [{ "binding": "STATS", "database_name": "toodle-stats", "database_id": "64cbfe9a-37a2-45fd-bb09-d6eacb0f032f" }],
 
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }]
 }

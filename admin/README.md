@@ -29,10 +29,10 @@ npm run local    # http://127.0.0.1:4330 — 가짜 GitHub 라서 진짜 글은 
 `npm run local:manage` → http://127.0.0.1:4331 (가짜 GitHub)
 올릴 때는 `npm run deploy:manage` 를 쓰고, 아래 4번과 6번을 `toodle-manage` 에도 따로 합니다. (`--config manage/wrangler.jsonc`)
 
-## 방문 집계 (`count/`, 아직 배포 전)
+## 방문 집계 (`count/`)
 
 공개 사이트가 부르는 작은 서버입니다. 합친 숫자만 `toodle-stats` D1 에 쌓고, 관리 화면의 통계가 그것을 읽습니다.
-**사이트보다 먼저** 올려야 합니다. 그러지 않으면 그동안의 방문이 세어지지 않습니다.
+고친 뒤에는 `npm run deploy:count` 로 올립니다. 처음 만들 때는 이렇게 했습니다.
 
 1. `npx wrangler d1 create toodle-stats` → `database_id` 를 `count/wrangler.jsonc` 와 `manage/wrangler.jsonc` 에 넣기
 2. `npx wrangler d1 execute toodle-stats --remote --config count/wrangler.jsonc --file count/schema.sql`
