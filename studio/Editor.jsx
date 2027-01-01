@@ -10,6 +10,8 @@ import { Figure } from './Figure.js';
 import { FaIcon } from './FaIcon.js';
 import IconPicker from './IconPicker.jsx';
 import Fa from './Fa.jsx';
+import { ONLINE } from './api.js';
+import { shrinkPhoto } from './photo.js';
 
 const FONT_SIZES = ['15px', '16px', '17px', '18px', '20px', '24px'];
 
@@ -40,6 +42,7 @@ export default function Editor({ slug, title, onTitleChange, initialHtml, onChan
   const [iconOpen, setIconOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef(null);
+  const queue = useRef(Promise.resolve()); // 여러 장을 올려도 고른 순서대로 한 장씩
 
   const editor = useEditor({
     extensions: [
@@ -87,7 +90,7 @@ export default function Editor({ slug, title, onTitleChange, initialHtml, onChan
     },
   });
 
-  /** 업로드 → 리사이즈·webp 변환·EXIF(GPS) 제거는 서버가 처리한다. */
+  /** 리사이즈·변환·EXIF(GPS) 제거는 로컬에서는 서버가, 온라인에서는 브라우저가 한다. */
   const upload = useCallback(
     async (file) => {
       if (!slug) {
@@ -95,7 +98,12 @@ export default function Editor({ slug, title, onTitleChange, initialHtml, onChan
         return;
       }
       setUploading(true);
+      const turn = queue.current;
+      let finish;
+      queue.current = new Promise((r) => (finish = r));
+      await turn;
       try {
+        const small = ONLINE ? await shrinkPhoto(file) : null;
         const res = await fetch('/api/upload', {
           method: 'POST',
           headers: {
@@ -104,18 +112,25 @@ export default function Editor({ slug, title, onTitleChange, initialHtml, onChan
             'x-slug': encodeURIComponent(slug),
             'x-filename': encodeURIComponent(file.name),
           },
-          body: file,
+          body: small?.blob ?? file,
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({ error: '로그인이 끝났는지 확인해 주세요.' }));
         if (!data.ok) throw new Error(data.error ?? '업로드 실패');
         editor
           ?.chain()
           .focus()
-          .insertFigure({ src: data.src, alt: '', width: data.width, height: data.height, caption: '사진 설명' })
+          .insertFigure({
+            src: data.src,
+            alt: '',
+            width: small?.width ?? data.width,
+            height: small?.height ?? data.height,
+            caption: '사진 설명',
+          })
           .run();
       } catch (e) {
         alert(`사진을 올리지 못했습니다: ${e.message}`);
       } finally {
+        finish();
         setUploading(false);
       }
     },
@@ -362,7 +377,7 @@ export default function Editor({ slug, title, onTitleChange, initialHtml, onChan
       <p className="editor-hint">
         <span className="count">{editor.storage.characterCount?.words?.() ?? 0}단어 · {editor.storage.characterCount?.characters?.() ?? 0}자</span>
         {' '}
-        사진은 끌어다 놓거나 붙여넣어도 올라갑니다. 올릴 때 가로 1600px webp 로 변환되고 <strong>촬영 위치(GPS)
+        사진은 끌어다 놓거나 붙여넣어도 올라갑니다. 올릴 때 가로 1600px 로 줄이고 <strong>촬영 위치(GPS)
         정보가 제거</strong>됩니다.
       </p>
 

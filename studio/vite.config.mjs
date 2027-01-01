@@ -9,6 +9,7 @@ import { adminApi } from './server.mjs';
  */
 export default defineConfig({
   root: import.meta.dirname,
+  define: { __ONLINE__: 'false' }, // 온라인용은 admin/vite.config.mjs 가 따로 짓는다
 
   /**
    * 사진은 프로젝트의 public/ 에 저장된다.

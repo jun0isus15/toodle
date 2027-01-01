@@ -1231,3 +1231,74 @@ button.danger:hover {
   align-items: center;
   gap: 5px;
 }
+
+/* ── 온라인 admin ─────────────────────────── */
+.trash {
+  max-width: 47rem;
+  margin: 0 auto;
+  padding: 34px 22px;
+}
+
+.trash-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.trash-item small {
+  display: block;
+  color: var(--faint);
+}
+
+.sidebar footer a {
+  color: inherit;
+}
+
+/* 휴대폰: 저장 줄과 도구 모음을 한 줄씩만 쓰고, 도구는 옆으로 밀어서 찾는다 */
+@media (width < 860px) {
+  .bar {
+    height: 56px;
+    padding: 0 12px;
+    gap: 6px;
+  }
+
+  .bar-title {
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .bar-title code,
+  .bar-title .muted,
+  .bar button small {
+    display: none;
+  }
+
+  .bar button {
+    flex: none;
+    padding-inline: 10px;
+  }
+
+  .toolbar {
+    top: 56px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px 12px;
+  }
+
+  .toolbar > * {
+    flex: none;
+  }
+
+  .toolbar .swatches {
+    flex-wrap: nowrap;
+  }
+
+  .toolbar-sub {
+    top: 104px;
+  }
+}

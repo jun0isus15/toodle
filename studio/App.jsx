@@ -4,6 +4,8 @@ import Editor from './Editor.jsx';
 import Frontmatter from './Frontmatter.jsx';
 import CommentQueue from './CommentQueue.jsx';
 import Fa from './Fa.jsx';
+import Trash from './Trash.jsx';
+import { ONLINE, api, photosIn } from './api.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -118,9 +120,14 @@ export default function App() {
   const [key, setKey] = useState(0); // 편집기 강제 리마운트
   const [slugTouched, setSlugTouched] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  // 온라인: 글을 열었을 때의 판. 다른 곳에서 바뀐 글을 덮어쓰지 않으려고 함께 보낸다.
+  const [rev, setRev] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const live = ONLINE && Boolean(rev?.startsWith('live:'));
 
   const refresh = useCallback(async () => {
-    const r = await fetch('/api/posts').then((x) => x.json());
+    const r = await api('/api/posts');
+    if (r.error) return setStatus({ type: 'err', msg: r.error });
     setList(r.posts ?? []);
   }, []);
 
@@ -141,8 +148,13 @@ export default function App() {
 
   const newPost = () => {
     if (dirty && !confirm('저장하지 않은 변경이 있습니다. 새 글로 넘어갈까요?')) return;
+    blank();
+  };
+
+  const blank = () => {
     setSlug('');
     setExisting(false);
+    setRev(null);
     setFm(BLANK());
     setInitialHtml('<p></p>');
     setHtml('<p></p>');
@@ -154,7 +166,7 @@ export default function App() {
 
   const open = async (s) => {
     if (dirty && !confirm('저장하지 않은 변경이 있습니다. 다른 글을 열까요?')) return;
-    const r = await fetch(`/api/post?slug=${encodeURIComponent(s)}`).then((x) => x.json());
+    const r = await api(`/api/post?slug=${encodeURIComponent(s)}`);
     if (r.error) return setStatus({ type: 'err', msg: r.error });
 
     const body = r.body ?? '';
@@ -164,6 +176,7 @@ export default function App() {
 
     setSlug(r.slug);
     setExisting(true);
+    setRev(r.rev ?? null);
     setFm(r.frontmatter ?? {});
     setInitialHtml(asHtml);
     setHtml(asHtml);
@@ -173,18 +186,63 @@ export default function App() {
     setKey((k) => k + 1);
   };
 
+  /** 온라인: 올린 글이 실제로 사이트에 보일 때까지 알려준다. */
+  const watchDeploy = async (sha, what) => {
+    const say = (type, msg) => setStatus((s) => (s?.sha === sha ? { type, msg, sha } : s));
+    setStatus({ type: 'ok', msg: `${what} 사이트에 반영하는 중입니다…`, sha });
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 8000));
+      const r = await api(`/api/deploy?sha=${sha}`);
+      if (r.state === 'done') return say('ok', `${what} 사이트에 반영됐습니다.`);
+      if (r.state === 'failed') return say('err', `${what} 그런데 사이트 반영에 실패했습니다.\n기존 사이트는 그대로입니다. 자세히: ${r.url}`);
+    }
+    say('ok', `${what} 반영이 끝났는지는 확인하지 못했습니다. 잠시 뒤 사이트를 열어 보세요.`);
+  };
+
+  const saveOnline = async (cleaned) => {
+    const wasDraft = list.find((p) => p.slug === slug)?.draft;
+    const unpublish = live && cleaned.draft;
+    if (unpublish && !wasDraft && !confirm('공개 중인 글입니다.\n사이트에서 내리고 초고로 보관할까요?')) return;
+    if (!live && !cleaned.draft && !confirm('이 글을 사이트에 공개할까요?')) return;
+
+    setBusy(true);
+    try {
+      if (!cleaned.draft) {
+        const photos = photosIn(html, cleaned);
+        for (const [i, src] of photos.entries()) {
+          setStatus({ type: 'ok', msg: `사진을 올리는 중… ${i + 1}/${photos.length}` });
+          const r = await api('/api/stage', { src });
+          if (r.error) return setStatus({ type: 'err', msg: r.error });
+        }
+      }
+      setStatus({ type: 'ok', msg: '저장하는 중…' });
+      const r = await api('/api/save', { slug, frontmatter: cleaned, html, rev, unpublish });
+      if (!r.ok) return setStatus({ type: 'err', msg: r.error ?? '저장에 실패했습니다.' });
+
+      setSlug(r.slug);
+      setRev(r.rev);
+      setExisting(true);
+      setDirty(false);
+      refresh();
+      if (r.where === 'live' && !r.changed) setStatus({ type: 'ok', msg: '바뀐 내용이 없습니다.' });
+      else if (r.where === 'live') watchDeploy(r.commit, '공개했습니다.');
+      else if (r.commit) watchDeploy(r.commit, '초고로 되돌렸습니다.');
+      else setStatus({ type: 'ok', msg: '초고로 저장했습니다. 나만 볼 수 있습니다.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const save = async () => {
+    if (busy) return;
     const cleaned = forKind(clean(fm) ?? {});
     const problems = validate(cleaned, slug);
     if (problems.length) {
       setStatus({ type: 'err', msg: problems.join('\n') });
       return;
     }
-    const r = await fetch('/api/save', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ slug, frontmatter: cleaned, html }),
-    }).then((x) => x.json());
+    if (ONLINE) return saveOnline(cleaned);
+    const r = await api('/api/save', { slug, frontmatter: cleaned, html });
 
     if (r.ok) {
       setStatus({ type: 'ok', msg: `저장했습니다 → ${r.path}` });
@@ -198,14 +256,17 @@ export default function App() {
 
   /** 글 내리기 — 파일은 content/.trash/ 로 옮겨지고 지워지지 않는다. */
   const remove = async (s) => {
-    if (!confirm(`"${s}" 글을 목록에서 내릴까요?\n\n파일은 content/.trash/ 로 옮겨집니다. 사진도 그대로 남습니다.`)) return;
-    const r = await fetch('/api/delete', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ slug: s }),
-    }).then((x) => x.json());
-    if (s === slug) newPost();
-    if (r.ok) setStatus({ type: 'ok', msg: `휴지통으로 옮겼습니다 → ${r.movedTo}` });
+    const where = ONLINE
+      ? `${live ? '사이트에서 사라지고 ' : ''}휴지통으로 옮겨집니다. 언제든 되살릴 수 있습니다.`
+      : '파일은 content/.trash/ 로 옮겨집니다. 사진도 그대로 남습니다.';
+    if (busy || !confirm(`"${s}" 글을 목록에서 내릴까요?\n\n${where}`)) return;
+    setBusy(true);
+    const r = await api('/api/delete', { slug: s, rev });
+    setBusy(false);
+    if (!r.ok) return setStatus({ type: 'err', msg: r.error ?? '내리지 못했습니다.' });
+    if (s === slug) blank();
+    if (r.commit) watchDeploy(r.commit, '휴지통으로 옮겼습니다.');
+    else setStatus({ type: 'ok', msg: ONLINE ? '휴지통으로 옮겼습니다.' : `휴지통으로 옮겼습니다 → ${r.movedTo}` });
     refresh();
   };
 
@@ -222,6 +283,7 @@ export default function App() {
 
   // 편집기를 켜 둔 동안에도 새 댓글이 들어올 수 있으니 주기적으로 센다
   useEffect(() => {
+    if (ONLINE) return; // 공개 사이트에 댓글 기능이 아직 없다
     const count = () =>
       fetch('/api/comments/pending')
         .then((x) => x.json())
@@ -249,13 +311,22 @@ export default function App() {
       <aside className="sidebar">
         <header>
           <h1>걷고 보다</h1>
-          <p>로컬 편집기</p>
+          <p>{ONLINE ? '온라인 admin' : '로컬 편집기'}</p>
         </header>
 
         <button type="button" className="primary block" onClick={() => { setView('write'); newPost(); }}>
           <Fa name="plus" /> 새 글
         </button>
 
+        {ONLINE ? (
+          <button
+            type="button"
+            className={`block queue-link ${view === 'trash' ? 'on' : ''}`}
+            onClick={() => setView(view === 'trash' ? 'write' : 'trash')}
+          >
+            <Fa name="trash-can" /> 휴지통
+          </button>
+        ) : (
         <button
           type="button"
           className={`block queue-link ${view === 'comments' ? 'on' : ''}`}
@@ -264,6 +335,7 @@ export default function App() {
           <Fa name="comments" /> 댓글 검토
           {pendingCount > 0 && <span className="badge">{pendingCount}</span>}
         </button>
+        )}
 
         <nav>
           {list.map((p) => (
@@ -281,24 +353,43 @@ export default function App() {
         </nav>
 
         <footer>
-          <p>
-            이 편집기는 <strong>로컬에서만</strong> 돌아갑니다. 공개된 사이트에는 포함되지 않습니다.
-          </p>
-          <p>저장하면 글이 파일로 쓰이고, git 이 이력을 관리합니다.</p>
+          {ONLINE ? (
+            <>
+              <p><strong>초고</strong>로 저장하면 나만 볼 수 있습니다.</p>
+              <p><strong>공개</strong>로 저장하면 몇 분 안에 사이트에 올라갑니다.</p>
+              <p><a href="/cdn-cgi/access/logout">로그아웃</a></p>
+            </>
+          ) : (
+            <>
+              <p>
+                이 편집기는 <strong>로컬에서만</strong> 돌아갑니다. 공개된 사이트에는 포함되지 않습니다.
+              </p>
+              <p>저장하면 글이 파일로 쓰이고, git 이 이력을 관리합니다.</p>
+            </>
+          )}
         </footer>
       </aside>
 
       <main className="main">
         {view === 'comments' && <CommentQueue onCountChange={setPendingCount} />}
+        {view === 'trash' && (
+          <Trash
+            onRestored={(s) => {
+              refresh();
+              setView('write');
+              open(s);
+            }}
+          />
+        )}
 
         {/* 글쓰기 화면은 감추기만 한다 — 떼어내면 쓰던 내용이 날아간다 */}
-        <div hidden={view === 'comments'}>
+        <div hidden={view !== 'write'}>
         <div className="bar">
           <div className="bar-title">
             {slug ? (
               <>
-                <code>content/posts/{slug}.md</code>
-                {existing ? <span className="tag">기존 글</span> : <span className="tag new">새 글</span>}
+                <code>{ONLINE ? slug : `content/posts/${slug}.md`}</code>
+                {existing ? <span className="tag">{ONLINE ? (live ? '사이트에 공개 중' : '나만 보는 초고') : '기존 글'}</span> : <span className="tag new">새 글</span>}
                 {dirty && <span className="tag dirty">저장 안 됨</span>}
               </>
             ) : (
@@ -324,8 +415,8 @@ export default function App() {
               <Fa name="trash-can" /> 내리기
             </button>
           )}
-          <button type="button" className="primary" onClick={save}>
-            <Fa name="floppy-disk" /> 저장 <small>⌘S</small>
+          <button type="button" className="primary" onClick={save} disabled={busy}>
+            <Fa name="floppy-disk" /> {busy ? '저장 중…' : ONLINE && !fm.draft ? (live ? '고쳐서 올리기' : '공개하기') : '저장'} <small>⌘S</small>
           </button>
         </div>
 
