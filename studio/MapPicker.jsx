@@ -7,7 +7,11 @@ import 'leaflet/dist/leaflet.css';
  * 숫자를 직접 타이핑하는 대신 지도를 눌러 정하고, 이름으로 찾을 수도 있다.
  * 여기서 정한 좌표가 공개 사이트의 /map/ 에 핀으로 올라간다.
  */
-export default function MapPicker({ coords, onChange, onPick }) {
+export default function MapPicker({ coords, onChange, onPick, emptyText }) {
+  // 지도는 한 번만 만들므로, 누를 때마다 지금의 onChange 를 쓰게 한다
+  const change = useRef(onChange);
+  change.current = onChange;
+
   const el = useRef(null);
   const map = useRef(null);
   const marker = useRef(null);
@@ -38,7 +42,7 @@ export default function MapPicker({ coords, onChange, onPick }) {
         attribution: '&copy; OpenStreetMap',
       }).addTo(m);
 
-      m.on('click', (e) => onChange([round(e.latlng.lat), round(e.latlng.lng)]));
+      m.on('click', (e) => change.current([round(e.latlng.lat), round(e.latlng.lng)]));
 
       map.current = m;
       setReady(true);
@@ -158,7 +162,7 @@ export default function MapPicker({ coords, onChange, onPick }) {
             <b>위도</b> {lat} &nbsp; <b>경도</b> {lng} — 공개 사이트 지도에 핀이 올라갑니다.
           </span>
         ) : (
-          <span>지도를 눌러 위치를 지정하세요. 비워두면 지도에 표시되지 않습니다.</span>
+          <span>{emptyText ?? '지도를 눌러 위치를 지정하세요. 비워두면 지도에 표시되지 않습니다.'}</span>
         )}
       </div>
     </div>

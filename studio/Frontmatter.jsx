@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 import MapPicker from './MapPicker.jsx';
 
 const CATEGORIES = ['답사기', '전시', '알아두기', '사진'];
@@ -112,6 +112,38 @@ function Date_({ path, label }) {
   );
 }
 
+/**
+ * 유산 하나를 본 자리. 지도가 여러 개 한꺼번에 뜨지 않게 펼쳤을 때만 불러온다.
+ */
+function HeritageSpot({ i, isExhibition }) {
+  const { fm, set } = useField();
+  const [open, setOpen] = useState(false);
+  const at = `heritage.${i}`;
+  const has = Array.isArray(getPath(fm, `${at}.coords`));
+  return (
+    <div className="spot">
+      <button type="button" className="link" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? '위치 접기' : has ? '📍 위치 있음 · 고치기' : '+ 지도 위치 넣기'}
+      </button>
+      {open && (
+        <>
+          <div className="grid">
+            <Select path={`${at}.region`} label="시·도 (글과 다를 때만)" options={REGIONS} empty="글과 같음" />
+            <Text path={`${at}.museum`} label="본 박물관 (박물관에서 봤을 때만)" placeholder="국립부여박물관" />
+            {isExhibition && <Check path={`${at}.outside`} label="박물관 밖에서 봄" />}
+          </div>
+          <MapPicker
+            coords={getPath(fm, `${at}.coords`)}
+            onChange={set(`${at}.coords`)}
+            onPick={({ coords }) => set(`${at}.coords`)(coords)}
+            emptyText="지도를 눌러 이 유물을 본 자리를 지정하세요. 비워두면 글의 위치에 함께 표시됩니다."
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Frontmatter({ value, onChange, slug, onSlugChange, slugLocked }) {
   const fm = value ?? {};
   const set = (path) => (v) => onChange(setPath(fm, path, v));
@@ -220,6 +252,7 @@ export default function Frontmatter({ value, onChange, slug, onSlugChange, slugL
               <Select path={`heritage.${i}.era`} label="시대" options={ERAS} />
               <Check path={`heritage.${i}.unesco`} label="유네스코 세계유산" />
             </div>
+            <HeritageSpot i={i} isExhibition={isExhibition} />
           </div>
         ))}
 

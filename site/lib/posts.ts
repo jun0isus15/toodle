@@ -93,35 +93,54 @@ export async function getPostsByCategory(category: string) {
   return (await getPosts()).filter((p) => p.data.category === category);
 }
 
-/** 지도에 찍을 수 있는 글만. */
-export async function getMappablePosts() {
-  return (await getPosts()).filter((p) => p.data.location?.coords);
-}
-
-export function toPin(post: Post, now: Date = new Date()): MapPin | null {
-  const coords = post.data.location?.coords;
-  if (!coords) return null;
+/**
+ * 글 하나를 지도 핀으로 바꾼다.
+ *
+ * 위치를 적은 유산은 그 자리에 핀이 찍히고, 같은 자리의 유물은 핀 하나에 모인다.
+ * 위치를 안 적은 유산은 글의 위치에 묶인다. 모든 유산에 위치가 있으면 글의 핀은 따로 찍지 않는다.
+ */
+export function toPins(post: Post, now: Date = new Date()): MapPin[] {
   const d = post.data;
-  return {
-    slug: post.id,
-    title: d.title,
-    kind: d.kind,
-    category: d.category,
-    lat: coords[0],
-    lng: coords[1],
-    region: d.location!.region.do,
-    city: d.location!.region.city,
-    heritageType: d.heritage?.[0]?.type,
-    era: d.heritage?.[0]?.era,
-    // 여러 곳이면 모아서 한 줄로 — 지도 풍선은 좁다
-    museum: d.exhibition?.map((e) => e.museum).join(' · ') || undefined,
-    transit: d.access?.transit?.available ?? false,
-    parking: d.access?.car?.parking ?? false,
-    primary: d.access?.primary ?? 'transit',
-    fee: d.access?.fee,
-    cover: d.cover,
-    ended: isEnded(post, now),
+  const spots = new Map<string, MapPin>();
+  const add = (coords: [number, number], region: string, museum?: string) => {
+    const key = coords.join();
+    let pin = spots.get(key);
+    if (!pin) {
+      pin = {
+        slug: post.id,
+        title: d.title,
+        items: [],
+        kind: d.kind,
+        category: d.category,
+        lat: coords[0],
+        lng: coords[1],
+        region,
+        museum,
+        transit: d.access?.transit?.available ?? false,
+        parking: d.access?.car?.parking ?? false,
+        primary: d.access?.primary ?? 'transit',
+        fee: d.access?.fee,
+        cover: d.cover,
+        ended: isEnded(post, now),
+      };
+      spots.set(key, pin);
+    }
+    return pin;
   };
+
+  const home = d.location?.coords;
+  const heritage = d.heritage ?? [];
+  if (home && (!heritage.length || heritage.some((h) => !h.coords))) {
+    // 전시가 여러 곳이면 모아서 한 줄로 — 지도 풍선은 좁다
+    add(home, d.location!.region.do, [...new Set(d.exhibition?.map((e) => e.museum))].join(' · ') || undefined);
+  }
+  for (const h of heritage) {
+    const at = h.coords ?? home;
+    if (!at) continue;
+    const pin = add(at, h.region ?? d.location?.region.do ?? '', h.outside ? undefined : h.museum);
+    pin.items.push({ name: h.name.trim(), type: h.type, era: h.era });
+  }
+  return [...spots.values()];
 }
 
 export const formatDate = (d: Date) =>

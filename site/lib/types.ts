@@ -5,14 +5,13 @@
 export interface MapPin {
   slug: string;
   title: string;
+  /** 이 자리에서 본 유산·유물. 한 박물관에서 여럿을 보면 핀 하나에 모인다. */
+  items: { name: string; type?: string; era?: string }[];
   kind: '유산' | '전시';
   category: string;
   lat: number;
   lng: number;
   region: string;
-  city?: string;
-  heritageType?: string;
-  era?: string;
   museum?: string;
   transit: boolean;
   parking: boolean;

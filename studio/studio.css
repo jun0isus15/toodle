@@ -1177,6 +1177,25 @@ button.danger:hover {
   color: var(--accent);
 }
 
+.fm .spot {
+  padding-bottom: 10px;
+}
+
+.fm .spot .link {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--soft);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.fm .spot .link:hover {
+  color: var(--accent);
+}
+
 .fm .add {
   border: 1px dashed var(--rule);
   border-radius: 6px;

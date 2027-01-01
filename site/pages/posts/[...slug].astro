@@ -7,7 +7,7 @@ import ExhibitionBadge from '../../components/ExhibitionBadge.astro';
 import MapView from '../../components/MapView.tsx';
 import Comments from '../../components/Comments.tsx';
 import Likes from '../../components/Likes.tsx';
-import { formatDate, sortForListing, toPin, type Post } from '../../lib/posts';
+import { formatDate, sortForListing, toPins, type Post } from '../../lib/posts';
 import { SITE, categoryByName, htmlWithBase, withBase } from '../../consts';
 
 export async function getStaticPaths() {
@@ -21,7 +21,7 @@ const { headings } = await render(post);
 /** 본문의 사진·링크 주소에 base 를 붙인 HTML */
 const body = htmlWithBase(post.rendered?.html ?? '');
 const cat = categoryByName(d.category);
-const pin = toPin(post);
+const pins = toPins(post);
 
 // 같은 카테고리 → 같은 지역 순으로 관련 글을 채운다.
 const all = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
@@ -150,13 +150,13 @@ const social = import.meta.env.DEV || Boolean(import.meta.env.PUBLIC_COMMENTS_AP
   </article>
 
   {
-    pin && (
+    pins.length > 0 && (
       <section class="mt-14">
         <h2 class="font-serif text-lg font-bold mb-3 flex items-center gap-2">
           <Icon name="fa6-solid:location-dot" class="w-4 h-4 text-accent" />
           위치
         </h2>
-        <MapView pins={[pin]} single height={280} client:visible />
+        <MapView pins={pins} single height={280} client:visible />
       </section>
     )
   }

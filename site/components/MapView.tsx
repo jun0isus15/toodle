@@ -6,7 +6,7 @@ import { withBase } from '../consts';
 
 interface Props {
   pins: MapPin[];
-  /** 글 상세의 단일 핀 지도 */
+  /** 글 상세의 지도. 거르는 칸 없이 그 글의 핀만 보여준다. */
   single?: boolean;
   height?: number;
 }
@@ -34,14 +34,23 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 function popupHtml(pin: MapPin) {
-  const meta = [pin.heritageType, pin.era, pin.museum, pin.region].filter(Boolean).map(escapeHtml).join(' · ');
+  const meta = ([pin.museum, pin.region].filter(Boolean) as string[]).map(escapeHtml).join(' · ');
+  const items = pin.items
+    .map((i) => {
+      const tag = [i.type !== '기타' && i.type, i.era !== '기타' && i.era].filter(Boolean).join(' · ');
+      return `<li style="margin:0 0 3px;padding:0;list-style:none"><b>${escapeHtml(i.name)}</b>${
+        tag ? ` <span style="font-size:11px;opacity:.7">${escapeHtml(tag)}</span>` : ''
+      }</li>`;
+    })
+    .join('');
   const img = pin.cover
     ? `<img src="${escapeHtml(withBase(pin.cover))}" alt="" style="width:100%;height:92px;object-fit:cover;border-radius:3px;margin-bottom:6px" loading="lazy">`
     : '';
   const ended = pin.ended ? '<span style="color:#9a938c">· 종료된 전시</span>' : '';
   return `<div style="width:190px;line-height:1.5">
     ${img}
-    <a href="${withBase(`/posts/${encodeURIComponent(pin.slug)}/`)}" style="font-weight:700;text-decoration:none;display:block">${escapeHtml(pin.title)}</a>
+    ${items ? `<ul style="margin:0 0 6px;padding:0;max-height:150px;overflow-y:auto">${items}</ul>` : ''}
+    <a href="${withBase(`/posts/${encodeURIComponent(pin.slug)}/`)}" style="text-decoration:none;display:block">${escapeHtml(pin.title)}</a>
     <div style="font-size:11px;opacity:.7;margin-top:3px">${meta} ${ended}</div>
   </div>`;
 }
@@ -65,8 +74,8 @@ export default function MapView({ pins, single = false, height = 420 }: Props) {
     const uniq = (xs: (string | undefined)[]) => [...new Set(xs.filter(Boolean) as string[])].sort();
     return {
       kind: uniq(pins.map((p) => p.kind)),
-      heritageType: uniq(pins.map((p) => p.heritageType)),
-      era: uniq(pins.map((p) => p.era)),
+      heritageType: uniq(pins.flatMap((p) => p.items.map((i) => i.type))),
+      era: uniq(pins.flatMap((p) => p.items.map((i) => i.era))),
       region: uniq(pins.map((p) => p.region)),
     };
   }, [pins]);
@@ -75,8 +84,14 @@ export default function MapView({ pins, single = false, height = 420 }: Props) {
     () =>
       pins.filter((p) => {
         if (filters.kind && p.kind !== filters.kind) return false;
-        if (filters.heritageType && p.heritageType !== filters.heritageType) return false;
-        if (filters.era && p.era !== filters.era) return false;
+        // 종목과 시대는 같은 유물 하나가 둘 다 맞아야 한다
+        if (
+          (filters.heritageType || filters.era) &&
+          !p.items.some(
+            (i) => (!filters.heritageType || i.type === filters.heritageType) && (!filters.era || i.era === filters.era),
+          )
+        )
+          return false;
         if (filters.region && p.region !== filters.region) return false;
         if (filters.access === 'transit' && !p.transit) return false;
         if (filters.access === 'car' && !p.parking) return false;
@@ -97,7 +112,7 @@ export default function MapView({ pins, single = false, height = 420 }: Props) {
       lib.current = L;
       const m = L.map(el.current, {
         scrollWheelZoom: false,
-        zoomControl: !single,
+        zoomControl: !single || pins.length > 1,
       });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -138,7 +153,7 @@ export default function MapView({ pins, single = false, height = 420 }: Props) {
     } else {
       m.fitBounds(L.latLngBounds(shown.map((p) => [p.lat, p.lng] as [number, number])), {
         padding: [40, 40],
-        maxZoom: 12,
+        maxZoom: single ? 15 : 12,
       });
     }
   }, [shown, single, ready]);

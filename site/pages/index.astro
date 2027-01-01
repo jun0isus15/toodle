@@ -3,12 +3,12 @@ import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import MapView from '../components/MapView.tsx';
-import { getPosts, toPin } from '../lib/posts';
+import { getPosts, toPins } from '../lib/posts';
 import { SITE, withBase } from '../consts';
 
 const posts = await getPosts();
 const [featured, ...rest] = posts;
-const pins = posts.map((p) => toPin(p)).filter((p) => p !== null);
+const pins = posts.flatMap((p) => toPins(p));
 
 const regions = new Set(pins.map((p) => p.region));
 const stats = [
