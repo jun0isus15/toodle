@@ -31,6 +31,8 @@ const FORBIDDEN = [
 /** dist 에 반드시 있어야 하는 공개 페이지 */
 const REQUIRED = [
   'index.html', // 메인 페이지
+  'karl/index.html',
+  ...['index.html', 'voyage-marble/index.html', 'watercraft/index.html'].map((f) => `games/${f}`),
   ...['index.html', 'map/index.html', 'heritage/index.html', 'about/index.html', 'rss.xml'].map((f) => `history-blog/${f}`),
 ];
 

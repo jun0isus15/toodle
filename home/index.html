@@ -13,152 +13,13 @@
     <meta property="og:image" content="https://toodle.page/img/stairs.webp" />
     <meta property="og:locale" content="ko_KR" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-    <style>
-      :root {
-        --ink: #17191c;
-        --soft: #54585e;
-        --ground: #f1f1f0;
-        --wall: #b8b4ac; /* 첫 사진 속 벽의 색. 사진 위쪽과 이어진다 */
-        --accent: #9e3a2f; /* 블로그의 강조색 */
-        --r: 10px;
-        --page: 1180px;
-      }
-      * { box-sizing: border-box; margin: 0; }
-      html { scroll-behavior: smooth; scroll-padding-top: 64px; }
-      body {
-        font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-        color: var(--ink);
-        background: #fff;
-        line-height: 1.6;
-        word-break: keep-all;
-        -webkit-font-smoothing: antialiased;
-      }
-      img, svg { display: block; }
-      a { color: inherit; text-decoration: none; }
-      :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-
-      .bar {
-        position: sticky; top: 0; z-index: 2;
-        display: flex; align-items: center; gap: 4px;
-        height: 52px; padding: 0 24px;
-        background: rgb(244 244 243 / 0.94);
-        backdrop-filter: blur(10px);
-        font-size: 14px;
-      }
-      .bar .name { margin-right: auto; font-weight: 700; font-size: 16px; padding: 10px 0; }
-      .bar a:not(.name) { padding: 9px 14px; border-radius: 6px; font-weight: 500; }
-      .bar a:not(.name):hover { background: #e2e2e0; }
-      .bar a.main { background: var(--accent); color: #fff; }
-      .bar a.main:hover { background: #843026; }
-
-      .hero {
-        position: relative; overflow: hidden;
-        height: calc(86svh - 52px); min-height: 540px; max-height: 900px;
-        background: var(--wall);
-        text-align: center;
-      }
-      .hero img {
-        position: absolute; inset: 37% 0 0; width: 100%; height: 63%;
-        object-fit: cover; object-position: 50% 78%;
-        -webkit-mask-image: linear-gradient(transparent, #000 34%);
-        mask-image: linear-gradient(transparent, #000 34%);
-      }
-      .hero .title { position: relative; padding: clamp(32px, 5.5svh, 60px) 20px 0; }
-      h1 { font-size: clamp(50px, 11.5vw, 148px); font-weight: 700; line-height: 1; letter-spacing: -0.045em; }
-      .hero .title > p:not(.go) { margin-top: 16px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 500; }
-
-      .go { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
-      .go .btn { min-width: 156px; }
-
-      .btn {
-        display: inline-block; min-width: 148px; padding: 11px 24px;
-        border-radius: 6px; font-size: 15px; font-weight: 600; text-align: center;
-        background: var(--ink); color: #fff; transition: background 0.2s;
-      }
-      a.btn:hover { background: #3a3e44; }
-      .btn.red { background: var(--accent); }
-      a.btn.red:hover { background: #843026; }
-      .btn.light { background: #fff; color: var(--ink); }
-      a.btn.light:hover { background: #ececea; }
-      .btn.off { background: #e6e6e4; color: var(--soft); }
-
-      h2 { font-size: clamp(30px, 4.2vw, 50px); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; text-align: center; }
-      h3 { font-size: 24px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
-      .wrap { max-width: var(--page); margin: 0 auto; padding: 0 24px; }
-      .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-      .pick { background: var(--ground); padding: 64px 0 80px; }
-      .pick .wrap { max-width: 1440px; padding: 0 48px; }
-      .pick h2 { font-size: 20px; letter-spacing: -0.01em; text-align: left; color: var(--soft); margin-bottom: 20px; }
-      .pick .pair { gap: 8px; }
-      .card { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r); background: #fff; }
-      .card header { padding: 36px 32px 28px; }
-      .card h3 { font-size: 32px; }
-      .card header p { color: var(--soft); margin-top: 2px; }
-      .card .shot { height: clamp(260px, 29vw, 420px); background: #0c0b0a; overflow: hidden; }
-      .card .shot > * { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-      .card:hover .shot > * { transform: scale(1.03); }
-      .card .shot img {
-        height: 100%; width: auto; margin: 0 auto;
-        -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent);
-        mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent);
-      }
-      .card .shot svg { height: 100%; margin: 0 auto; padding: 36px 0; fill: #7fb89a; shape-rendering: crispEdges; }
-      .card .shot.game { background: #1f3b38; }
-      .card .text { display: flex; flex-direction: column; flex: 1; align-items: flex-start; padding: 28px 32px 36px; }
-      .card dl { display: flex; flex-wrap: wrap; gap: 14px 32px; margin-bottom: 26px; }
-      .card dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-      .card dt, .card .note { font-size: 14px; color: var(--soft); }
-      .card dd { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
-      .card .note { margin-bottom: 26px; }
-      .card .note b { display: block; font-size: 21px; line-height: 1.35; letter-spacing: -0.02em; color: var(--ink); }
-      .card .btn { margin-top: auto; }
-
-      .visit { padding: 104px 0 96px; }
-      .visit h2 + p { margin: 12px 0 44px; text-align: center; font-size: 18px; color: var(--soft); }
-      figure img { width: 100%; height: clamp(280px, 38vw, 470px); object-fit: cover; border-radius: var(--r); }
-      figcaption { padding: 18px 20px 0; color: var(--soft); }
-      figcaption h3 { color: var(--ink); }
-      .more { margin-top: 40px; text-align: center; }
-
-      .paths { background: var(--ground); padding: 88px 0; }
-      .paths ul { list-style: none; padding: 0; margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-      .paths a { display: block; height: 100%; padding: 28px; border-radius: var(--r); background: #fff; transition: box-shadow 0.2s; }
-      .paths a:hover { box-shadow: 0 8px 28px rgb(23 25 28 / 0.12); }
-      .paths p { margin-top: 6px; color: var(--soft); }
-
-      footer { padding: 28px 24px; text-align: center; font-size: 14px; color: var(--soft); }
-
-      @media (max-width: 720px) {
-        .bar { padding: 0 16px; }
-        .bar a.map { display: none; }
-        .wrap { padding: 0 16px; }
-        .pair, .paths ul { grid-template-columns: 1fr; }
-        .go .btn { min-width: 0; flex: 1; max-width: 170px; padding: 11px 12px; }
-        .pick { padding: 40px 0 48px; }
-        .pick .wrap { padding: 0 16px; }
-        .card header { padding: 26px 24px 20px; }
-        .card h3 { font-size: 28px; }
-        .card .shot { height: 300px; }
-        .card .text { padding: 24px; }
-        .card dl { gap: 14px 28px; }
-        .card dd, .card .note b { font-size: 19px; }
-        .card .btn { width: 100%; }
-        .visit { padding: 72px 0; }
-        .visit .pair { gap: 40px; }
-        figure img { height: 112vw; }
-        figcaption { padding: 16px 4px 0; }
-        .paths { padding: 64px 0; }
-        .paths ul { gap: 10px; }
-        .paths a { padding: 22px 24px; }
-      }
-      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .card:hover .shot > * { transform: none; } }
-    </style>
+    <link rel="stylesheet" href="/site.css" />
   </head>
   <body>
     <header class="bar">
       <a class="name" href="/">toodle.page</a>
-      <a href="#game">게임</a>
+      <a href="/games/">게임</a>
+      <a href="/karl/">Karl</a>
       <a class="map" href="/history-blog/map/">답사 지도</a>
       <a class="main" href="/history-blog/">블로그 보기</a>
     </header>
@@ -192,17 +53,18 @@
                 <a class="btn" href="/history-blog/">블로그 보기</a>
               </div>
             </article>
-            <article class="card" id="game">
+            <article class="card">
               <header>
                 <h3>게임</h3>
-                <p>직접 만든 게임을 올릴 자리</p>
+                <p>브라우저에서 바로 하는 게임 두 가지</p>
               </header>
-              <div class="shot game">
-                <svg viewBox="0 0 240 280" aria-hidden="true"><path d="M110 20h20v10h-20z"/><path d="M110 30h20v10h-20z"/><path d="M90 50h60v10h-60z"/><path d="M70 60h100v10h-100z"/><path d="M90 70h60v10h-60z"/><path d="M90 80h60v10h-60z"/><path d="M80 90h80v10h-80z"/><path d="M60 100h120v10h-120z"/><path d="M80 110h80v10h-80z"/><path d="M80 120h80v10h-80z"/><path d="M70 130h100v10h-100z"/><path d="M50 140h140v10h-140z"/><path d="M70 150h100v10h-100z"/><path d="M70 160h100v10h-100z"/><path d="M60 170h120v10h-120z"/><path d="M40 180h160v10h-160z"/><path d="M60 190h120v10h-120z"/><path d="M60 200h120v10h-120z"/><path d="M50 210h140v10h-140z"/><path d="M30 220h180v10h-180z"/><path d="M50 230h140v10h-140z"/><path d="M30 240h180v10h-180z"/><path d="M20 250h200v10h-200z"/><path d="M20 260h200v10h-200z"/></svg>
-              </div>
+              <div class="shot full"><img src="/img/marble.webp" width="1444" height="1003" alt="대항해 마블 게임판" /></div>
               <div class="text">
-                <p class="note"><b>아직 올린 게임이 없습니다</b>완성되면 이 카드에서 바로 열 수 있습니다</p>
-                <span class="btn off">준비 중</span>
+                <dl>
+                  <div><dt>보드게임</dt><dd>대항해 마블</dd></div>
+                  <div><dt>해전 게임</dt><dd>워터크래프트</dd></div>
+                </dl>
+                <a class="btn" href="/games/">게임 보기</a>
               </div>
             </article>
           </div>

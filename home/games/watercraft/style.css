@@ -1,0 +1,523 @@
+/* ============ BASE ============ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: #1a1208;
+    color: #2a1a00;
+    font-family: 'Nanum Gothic', 'Outfit', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* ============ WRAPPER ============ */
+#game-wrapper {
+    display: flex;
+    align-items: stretch;
+    border: 3px solid #5a3a10;
+    border-radius: 4px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(255,220,120,0.15);
+    overflow: hidden;
+}
+
+/* ============ SIDE PANEL (대항해시대 스타일) ============ */
+#side-panel {
+    width: 160px;
+    background: linear-gradient(180deg, #d4b483 0%, #c8a86e 40%, #b89050 100%);
+    border-right: 3px solid #5a3a10;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: relative;
+    /* 양피지 텍스처 느낌 */
+    box-shadow: inset -2px 0 8px rgba(90,58,16,0.3);
+}
+
+/* 탭 헤더 (State / Cargos) */
+.sp-tab {
+    background: linear-gradient(135deg, #5a3a10 0%, #3d2508 100%);
+    color: #f0d090;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 5px 10px;
+    border-bottom: 2px solid #8b6020;
+    border-top: 1px solid rgba(255,220,100,0.2);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    position: relative;
+}
+/* 탭 왼쪽 귀퉁이 삼각형 강조 */
+.sp-tab::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: #f0c040;
+}
+
+/* 스탯 목록 */
+.sp-stat-list {
+    padding: 6px 8px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sp-stat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sp-stat-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #3a2008;
+    width: 46px;
+    flex-shrink: 0;
+    letter-spacing: -0.3px;
+}
+
+/* 스탯 바 트랙 */
+.sp-bar-track {
+    flex: 1;
+    height: 11px;
+    background: #1a0f02;
+    border: 1px solid #5a3a10;
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+}
+
+.sp-bar-val {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 1px 2px #000000, 0 0 4px #000000;
+    z-index: 2;
+    pointer-events: none;
+    letter-spacing: 0.2px;
+}
+
+.sp-bar-fill {
+    height: 100%;
+    border-radius: 1px;
+    transition: width 0.4s ease;
+}
+.sp-bar-fill.red  { background: linear-gradient(90deg, #cc2200, #ff4422); }
+.sp-bar-fill.blue { background: linear-gradient(90deg, #1144cc, #2266ff); }
+.sp-bar-fill.pwr  { background: linear-gradient(90deg, #cc8800, #ffcc00); }
+
+/* PWR 게이지 행 */
+.sp-pwr-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-top: 1px solid rgba(90,58,16,0.3);
+    border-bottom: 1px solid rgba(90,58,16,0.3);
+    background: rgba(0,0,0,0.08);
+}
+
+/* 무기 슬롯 */
+#weapon-bar, #ship-bar {
+    display: flex;
+    flex-direction: column;
+}
+
+.mc-slot, .ship-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(90,58,16,0.25);
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+}
+.mc-slot:hover, .ship-slot:hover {
+    background: rgba(255,200,80,0.2);
+}
+.mc-slot.active, .ship-slot.active {
+    background: rgba(255,200,60,0.35);
+    border-left: 3px solid #cc8800;
+}
+
+.ship-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #2a1a00;
+}
+
+.ship-tag {
+    font-size: 9px;
+    font-weight: 800;
+    color: #5a3a10;
+    background: rgba(90,58,16,0.15);
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+.wep-icon {
+    font-size: 16px;
+    line-height: 1;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.wep-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #2a1a00;
+    flex: 1;
+}
+
+.wep-key {
+    font-size: 10px;
+    color: rgba(60,30,0,0.45);
+    font-weight: 600;
+    background: rgba(0,0,0,0.1);
+    border-radius: 3px;
+    padding: 1px 4px;
+}
+
+/* 하단 정보 */
+.sp-bottom {
+    margin-top: auto;
+    padding: 8px;
+    border-top: 2px solid #5a3a10;
+    background: rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#angle-display {
+    font-size: 12px;
+    font-weight: 700;
+    color: #3a2008;
+    letter-spacing: 0.5px;
+}
+
+#hp-readout {
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b1a00;
+}
+
+/* ============ GAME CONTAINER ============ */
+#game-container {
+    position: relative;
+    background: #0b101e;
+    flex: 0 0 auto;
+}
+
+#gameCanvas {
+    display: block;
+    background: radial-gradient(circle at center, #2664b3 0%, #0d2c5e 100%);
+}
+
+/* ============ TOP HUD & MINIMAP ============ */
+#minimap-box {
+    position: absolute;
+    top: 55px;
+    right: 14px;
+    border: 2px solid #5a3a10;
+    border-radius: 6px;
+    background: rgba(10, 20, 35, 0.92);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.8), inset 0 0 10px rgba(0,0,0,0.7);
+    overflow: hidden;
+    z-index: 20;
+    pointer-events: none;
+}
+
+#top-hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    pointer-events: none;
+    z-index: 10;
+    background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, transparent 100%);
+}
+
+#stage-display {
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.9);
+    letter-spacing: 4px;
+    flex: 1;
+    text-align: center;
+}
+
+#coin-display {
+    position: absolute;
+    right: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: gold;
+    text-shadow: 1px 1px 0 #000;
+    background: rgba(0,0,0,0.45);
+    padding: 3px 10px;
+    border-radius: 20px;
+}
+
+/* ============ STATUS OVERLAY ============ */
+#status-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(6px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+#status-overlay.open { display: flex; }
+
+#status-panel {
+    background: linear-gradient(160deg, #d4b483, #c0985a);
+    border: 3px solid #5a3a10;
+    border-radius: 6px;
+    padding: 24px 28px;
+    min-width: 320px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+    animation: panelIn 0.18s ease;
+}
+
+@keyframes panelIn {
+    from { opacity:0; transform: scale(0.92) translateY(8px); }
+    to   { opacity:1; transform: scale(1)    translateY(0); }
+}
+
+.status-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #5a3a10;
+}
+
+.status-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #3a2008;
+    letter-spacing: 2px;
+}
+
+.close-btn {
+    background: #5a3a10;
+    border: none;
+    color: #f0d090;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+.close-btn:hover { background: #8b2000; }
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(90,58,16,0.2);
+}
+.stat-row:last-child { border-bottom: none; }
+
+.stat-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #3a2008;
+    width: 56px;
+    flex-shrink: 0;
+}
+
+.stat-bar-bg {
+    flex: 1;
+    height: 9px;
+    background: #2a1a00;
+    border: 1px solid #5a3a10;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.stat-bar-fill {
+    height: 100%;
+    border-radius: 1px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+.stat-value {
+    font-size: 12px;
+    font-weight: 700;
+    color: #3a2008;
+    width: 44px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+/* 숨긴 HP 바 */
+#hp-bar { display: none; }
+
+/* ============ 🐞 DEBUG MODE HUD ============ */
+.debug-btn {
+    position: absolute;
+    right: 185px;
+    top: 10px;
+    background: rgba(0, 229, 255, 0.15);
+    border: 1px solid #00e5ff;
+    color: #00e5ff;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 30;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+    transition: all 0.2s;
+}
+
+.debug-btn:hover {
+    background: rgba(0, 229, 255, 0.3);
+}
+
+.debug-btn.active {
+    background: #00e5ff;
+    color: #0b101e;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.8);
+}
+
+#debug-panel {
+    position: absolute;
+    top: 55px;
+    left: 14px;
+    width: 440px;
+    max-height: 260px;
+    background: rgba(8, 14, 24, 0.94);
+    border: 1.5px solid #00e5ff;
+    border-radius: 6px;
+    padding: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.85), inset 0 0 15px rgba(0, 229, 255, 0.12);
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: 'Outfit', 'Nanum Gothic', monospace;
+    pointer-events: none;
+}
+
+#debug-panel button, #debug-panel .debug-log-container {
+    pointer-events: auto;
+}
+
+#debug-panel.hidden {
+    display: none !important;
+}
+
+.debug-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+    padding-bottom: 4px;
+}
+
+.debug-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: #00e5ff;
+    letter-spacing: 0.5px;
+}
+
+.debug-clear-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #aaa;
+    font-size: 9px;
+    border-radius: 3px;
+    padding: 2px 6px;
+    cursor: pointer;
+}
+
+.debug-clear-btn:hover {
+    color: #fff;
+    border-color: #fff;
+}
+
+.debug-telemetry {
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(0, 229, 255, 0.2);
+    border-radius: 4px;
+    padding: 6px;
+    font-size: 10px;
+    color: #88ccff;
+    line-height: 1.4;
+}
+
+.debug-log-header {
+    font-size: 10px;
+    font-weight: 800;
+    color: #ffaa00;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+}
+
+.debug-log-container {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 125px;
+    padding-right: 4px;
+}
+
+.debug-log-item {
+    font-size: 10px;
+    padding: 4px 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 3px solid #ffcc00;
+    line-height: 1.35;
+    color: #ddd;
+}
+
+.debug-log-item.verified {
+    border-left-color: #00ffcc;
+    background: rgba(0, 255, 204, 0.08);
+}
+
+.debug-log-item.failed {
+    border-left-color: #ff3344;
+    background: rgba(255, 51, 68, 0.12);
+}
+
+.debug-tag {
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 2px;
+    margin-right: 4px;
+    font-size: 9px;
+}
+
+.debug-tag.verified, .debug-tag.ready { background: #00ffcc; color: #0b101e; }
+.debug-tag.failed { background: #ff3344; color: #fff; }
+.debug-tag.pending { background: #ffcc00; color: #0b101e; }
+

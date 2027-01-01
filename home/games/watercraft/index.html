@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>워터크래프트 - 해전 게임</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-wrapper">
+
+        <!-- ===== 왼쪽 사이드패널 (대항해시대 스타일) ===== -->
+        <div id="side-panel">
+
+            <!-- State 탭 헤더 -->
+            <div class="sp-tab">State</div>
+
+            <!-- 스탯 바 목록 -->
+            <div class="sp-stat-list">
+                <div class="sp-stat-row">
+                    <span class="sp-stat-name">선회력</span>
+                    <div class="sp-bar-track">
+                        <div id="stat-turn" class="sp-bar-fill red" style="width:60%"></div>
+                        <span id="val-turn" class="sp-bar-val">0.13</span>
+                    </div>
+                </div>
+                <div class="sp-stat-row">
+                    <span class="sp-stat-name">추진력</span>
+                    <div class="sp-bar-track">
+                        <div id="stat-speed" class="sp-bar-fill blue" style="width:70%"></div>
+                        <span id="val-speed" class="sp-bar-val">1.45</span>
+                    </div>
+                </div>
+                <div class="sp-stat-row">
+                    <span class="sp-stat-name">내구도</span>
+                    <div class="sp-bar-track">
+                        <div id="stat-hp" class="sp-bar-fill red" style="width:100%"></div>
+                        <span id="val-hp" class="sp-bar-val">120/120</span>
+                    </div>
+                </div>
+                <div class="sp-stat-row">
+                    <span class="sp-stat-name">장갑</span>
+                    <div class="sp-bar-track">
+                        <div id="stat-armor" class="sp-bar-fill blue" style="width:19%"></div>
+                        <span id="val-armor" class="sp-bar-val">15%</span>
+                    </div>
+                </div>
+                <div class="sp-stat-row">
+                    <span class="sp-stat-name">감시범위</span>
+                    <div class="sp-bar-track">
+                        <div id="stat-sight" class="sp-bar-fill blue" style="width:64%"></div>
+                        <span id="val-sight" class="sp-bar-val">180</span>
+                    </div>
+                </div>
+                <div class="sp-stat-row">
+                    <span class="sp-stat-name">가속도</span>
+                    <div class="sp-bar-track">
+                        <div id="stat-accel" class="sp-bar-fill red" style="width:68%"></div>
+                        <span id="val-accel" class="sp-bar-val">0.15</span>
+                    </div>
+                </div>
+                <div class="sp-stat-row">
+                    <span class="sp-stat-name">전투력</span>
+                    <div class="sp-bar-track">
+                        <div id="stat-atk" class="sp-bar-fill red" style="width:50%"></div>
+                        <span id="val-atk" class="sp-bar-val">25</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PWR 차징 게이지 -->
+            <div class="sp-pwr-wrap">
+                <span class="sp-stat-name">충전</span>
+                <div class="sp-bar-track">
+                    <div id="power-bar" class="sp-bar-fill pwr" style="width:0%"></div>
+                    <span id="val-power" class="sp-bar-val">0%</span>
+                </div>
+            </div>
+
+            <!-- Cargos 탭 헤더 -->
+            <div class="sp-tab" style="margin-top:6px">Weapons</div>
+
+            <!-- 무기 슬롯 -->
+            <div id="weapon-bar">
+                <div class="mc-slot active" onclick="selectWeapon('missile',this)">
+                    <div class="wep-icon">🚀</div>
+                    <span class="wep-name">미사일</span>
+                    <span class="wep-key">1</span>
+                </div>
+                <div class="mc-slot" onclick="selectWeapon('torpedo',this)">
+                    <div class="wep-icon">🐟</div>
+                    <span class="wep-name">어뢰</span>
+                    <span class="wep-key">2</span>
+                </div>
+                <div class="mc-slot" onclick="selectWeapon('heavy',this)">
+                    <div class="wep-icon">💣</div>
+                    <span class="wep-name">중포</span>
+                    <span class="wep-key">3</span>
+                </div>
+                <div class="mc-slot" onclick="selectWeapon('rapid',this)">
+                    <div class="wep-icon">⚡</div>
+                    <span class="wep-name">속사</span>
+                    <span class="wep-key">4</span>
+                </div>
+            </div>
+
+            <!-- Ships 탭 헤더 -->
+            <div class="sp-tab" style="margin-top:6px">Ships</div>
+
+            <!-- 함선 선택 슬롯 -->
+            <div id="ship-bar">
+                <div class="ship-slot" onclick="selectPlayerShip('frigate',this)" title="Frigate (속도 1.80 | HP 80)">
+                    <span class="ship-name">Frigate</span>
+                    <span class="ship-tag">초계</span>
+                </div>
+                <div class="ship-slot active" onclick="selectPlayerShip('destroyer',this)" title="Destroyer (속도 1.45 | HP 120)">
+                    <span class="ship-name">Destroyer</span>
+                    <span class="ship-tag">구축</span>
+                </div>
+                <div class="ship-slot" onclick="selectPlayerShip('cruiser',this)" title="Cruiser (속도 1.15 | HP 180)">
+                    <span class="ship-name">Cruiser</span>
+                    <span class="ship-tag">순양</span>
+                </div>
+                <div class="ship-slot" onclick="selectPlayerShip('battleship',this)" title="Battleship (속도 0.85 | HP 280)">
+                    <span class="ship-name">Battleship</span>
+                    <span class="ship-tag">전함</span>
+                </div>
+                <div class="ship-slot" onclick="selectPlayerShip('corsair',this)" title="Corsair (속도 1.60 | HP 100)">
+                    <span class="ship-name">Corsair</span>
+                    <span class="ship-tag">해적</span>
+                </div>
+            </div>
+
+            <!-- 하단 정보 -->
+            <div class="sp-bottom">
+                <a href="/games/" style="color:inherit;font-size:12px">← 게임 목록</a>
+                <div id="angle-display">ANG: 0°</div>
+                <div id="hp-readout">HP: 120 / 120</div>
+            </div>
+        </div>
+
+        <!-- ===== 게임 영역 ===== -->
+        <div id="game-container">
+            <div id="top-hud">
+                <div id="stage-display">STAGE 1</div>
+                <div id="coin-display">💰 0</div>
+            </div>
+
+            <!-- 미니맵 레이어 -->
+            <div id="minimap-box">
+                <canvas id="minimapCanvas" width="160" height="125"></canvas>
+            </div>
+            <canvas id="gameCanvas" width="900" height="620"></canvas>
+        </div>
+    </div>
+
+    <!-- 숨겨진 HP 바 (JS 참조용) -->
+    <div style="display:none"><div id="hp-bar"></div></div>
+
+    <!-- 함선 스탯 오버레이 -->
+    <div id="status-overlay" onclick="closeStatusPanel()">
+        <div id="status-panel" onclick="event.stopPropagation()">
+            <div class="status-header">
+                <h2 id="status-ship-name">Destroyer</h2>
+                <button class="close-btn" onclick="closeStatusPanel()">✕</button>
+            </div>
+            <div id="status-rows"></div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
