@@ -130,6 +130,15 @@ footer { padding: 28px 24px; text-align: center; font-size: 14px; color: var(--s
 .how th { width: 34%; padding-right: 16px; font-weight: 600; }
 .how td { color: var(--soft); }
 
+/* /privacy/ */
+.notice { max-width: 760px; margin: 0 auto; padding: 72px 24px 96px; }
+.notice h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.2; letter-spacing: -0.03em; }
+.notice h1 + p { margin: 16px 0 32px; }
+.notice h2 { margin: 48px 0 8px; font-size: 24px; text-align: left; }
+.notice td a, footer a { text-decoration: underline; text-underline-offset: 3px; }
+.notice .btn { margin-top: 16px; border: 0; font-family: inherit; cursor: pointer; }
+.notice .btn[hidden] { display: none; }
+
 /* /karl/ */
 .blank { display: grid; place-items: center; min-height: calc(100svh - 52px - 79px); background: var(--ground); }
 
