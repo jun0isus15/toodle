@@ -21,6 +21,5 @@ npm-debug.log*
 
 # 온라인 admin 이 짓는 파일과 로컬 비밀 값
 admin/build/
-admin/.wrangler/
-admin/count/.wrangler/
+.wrangler/
 admin/.dev.vars*
