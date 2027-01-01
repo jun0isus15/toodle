@@ -123,11 +123,11 @@ footer { padding: 28px 24px; text-align: center; font-size: 14px; color: var(--s
 .games-top .title { padding: 72px 0 64px; }
 .games-top p { margin-top: 18px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 500; color: #cfe0d6; }
 .games-top svg { flex: none; height: 250px; fill: #7fb89a; shape-rendering: crispEdges; }
-.how { padding: 88px 0 96px; }
-.how .pair { margin-top: 44px; gap: 56px; }
-.how table { width: 100%; margin-top: 14px; border-collapse: collapse; }
+.card .how { flex: 1; width: 100%; margin-top: 36px; }
+.card .how h3 { font-size: 20px; }
+.how table { width: 100%; margin-top: 10px; border-collapse: collapse; }
 .how th, .how td { padding: 12px 0; border-top: 1px solid #dededb; text-align: left; vertical-align: top; }
-.how th { width: 38%; padding-right: 16px; font-weight: 600; }
+.how th { width: 34%; padding-right: 16px; font-weight: 600; }
 .how td { color: var(--soft); }
 
 /* /karl/ */
@@ -158,7 +158,5 @@ footer { padding: 28px 24px; text-align: center; font-size: 14px; color: var(--s
   .games-top .wrap { padding: 0 16px; }
   .games-top .title { padding: 48px 0 40px; }
   .games-top svg { height: 150px; }
-  .how { padding: 64px 0; }
-  .how .pair { gap: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .card:hover .shot > * { transform: none; } }
