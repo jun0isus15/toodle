@@ -133,6 +133,9 @@ export default function App() {
 
   useEffect(() => {
     refresh();
+    // 관리 화면의 '편집' 단추는 ?post=글이름 으로 온다
+    const asked = new URLSearchParams(location.search).get('post');
+    if (ONLINE && asked) open(asked);
   }, [refresh]);
 
   // 저장 안 한 변경이 있으면 탭을 닫을 때 경고

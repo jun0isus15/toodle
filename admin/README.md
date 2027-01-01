@@ -23,6 +23,12 @@ npm test         # 차단·저장·사진 시험
 npm run local    # http://127.0.0.1:4330 — 가짜 GitHub 라서 진짜 글은 바뀌지 않음
 ```
 
+## 관리 화면 (`manage/`, 아직 배포 전)
+
+글 목록을 보고 내리거나, 게임 카드(`content/games.json`)를 고칩니다. 로그인 검사와 저장은 편집기와 같은 코드(`worker/`)를 씁니다.
+`npm run local:manage` → http://127.0.0.1:4331 (가짜 GitHub)
+올릴 때는 `npm run deploy:manage` 를 쓰고, 아래 4번과 6번을 `toodle-manage` 에도 따로 합니다. (`--config manage/wrangler.jsonc`)
+
 ## 처음 한 번 설정하기
 
 `admin/` 안에서, 순서대로 합니다. 3번까지 마쳐도 비밀 값이 없어서 문은 잠겨 있습니다.

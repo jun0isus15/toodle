@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build --config vite.config.mjs",
+    "build": "vite build --config vite.config.mjs && vite build --config manage/vite.config.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
     "local": "npm run build && node test/local.mjs",
-    "deploy": "npm run build && wrangler deploy"
+    "local:manage": "npm run build && node test/local.mjs manage",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:manage": "npm run build && wrangler deploy --config manage/wrangler.jsonc"
   },
   "devDependencies": {
     "jose": "^6.3.1",

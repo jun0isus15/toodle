@@ -31,7 +31,24 @@ export function github(env) {
 
   const json = async (...args) => (await call(...args)).json();
 
+  /** 지금 저장소의 모습. files 는 Map 경로→sha. */
+  async function now() {
+    const parent = (await json(`${repo}/git/ref/heads/${env.BRANCH}`)).object.sha;
+    const baseTree = (await json(`${repo}/git/commits/${parent}`)).tree.sha;
+    const listing = await json(`${repo}/git/trees/${baseTree}?recursive=1`);
+    if (listing.truncated) throw new Error('저장소 파일이 너무 많아 안전하게 확인할 수 없습니다.');
+    return { parent, baseTree, files: new Map(listing.tree.filter((t) => t.type === 'blob').map((t) => [t.path, t.sha])) };
+  }
+
   return {
+    now,
+
+    /** 파일 하나의 내용을 그 판(commit) 그대로 읽는다. */
+    async text(path, commit) {
+      const f = await json(`${repo}/contents/${encodePath(path)}?ref=${commit}`);
+      return Buffer.from(f.content, 'base64').toString('utf8');
+    },
+
     /** 공개 글 전체를 요청 한 번으로 읽는다. */
     async posts() {
       const [owner, name] = env.REPO.split('/');
@@ -62,7 +79,7 @@ export function github(env) {
     },
 
     async photo(path) {
-      const res = await call(`${repo}/contents/${encodePath(`public${path}`)}?ref=${env.BRANCH}`, {
+      const res = await call(`${repo}/contents/${encodePath(path)}?ref=${env.BRANCH}`, {
         accept: 'application/vnd.github.raw+json',
         allow: [404],
       });
@@ -86,12 +103,7 @@ export function github(env) {
      */
     async commit(message, build) {
       for (let attempt = 0; attempt < 3; attempt++) {
-        const parent = (await json(`${repo}/git/ref/heads/${env.BRANCH}`)).object.sha;
-        const baseTree = (await json(`${repo}/git/commits/${parent}`)).tree.sha;
-        const listing = await json(`${repo}/git/trees/${baseTree}?recursive=1`);
-        if (listing.truncated) throw new Error('저장소 파일이 너무 많아 안전하게 확인할 수 없습니다.');
-        const files = new Map(listing.tree.filter((t) => t.type === 'blob').map((t) => [t.path, t.sha]));
-
+        const { parent, baseTree, files } = await now();
         const changes = await build(files);
         const tree = await json(`${repo}/git/trees`, { method: 'POST', body: { base_tree: baseTree, tree: changes } });
         if (tree.sha === baseTree) return { commit: parent, changed: false };
@@ -110,13 +122,14 @@ export function github(env) {
       throw new Conflict('저장소가 계속 바뀌고 있어 올리지 못했습니다. 잠시 뒤 다시 저장해 주세요.');
     },
 
-    /** 이 커밋의 배포가 어디까지 왔는지. */
+    /** 이 커밋의 배포가 어디까지 왔는지. sha 가 없으면 가장 최근 배포. */
     async deploy(sha) {
-      const r = await json(`${repo}/actions/runs?head_sha=${sha}&per_page=1`);
+      const r = await json(`${repo}/actions/runs?${sha ? `head_sha=${sha}` : `branch=${env.BRANCH}`}&per_page=1`);
       const run = r.workflow_runs?.[0];
       if (!run) return { state: 'waiting' };
-      if (run.status !== 'completed') return { state: 'running' };
-      return { state: run.conclusion === 'success' ? 'done' : 'failed', url: run.html_url };
+      const what = { title: run.display_title, at: run.created_at, url: run.html_url };
+      if (run.status !== 'completed') return { state: 'running', ...what };
+      return { state: run.conclusion === 'success' ? 'done' : 'failed', ...what };
     },
   };
 }

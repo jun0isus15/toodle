@@ -1,0 +1,21 @@
+{
+  // 사이트 관리 화면. 편집기(../wrangler.jsonc)와 따로 배포되고, 로그인 설정도 따로 넣는다.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "toodle-manage",
+  "main": "index.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // 아직 주소가 없다. 확인이 끝나면 편집기에서 admin.toodle.page 를 빼고 여기에 넣는다.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  "assets": { "directory": "build", "binding": "ASSETS", "run_worker_first": true },
+
+  // 편집기와 같은 저장소. 글 목록의 초고를 읽고, 내린 글을 초고로 넣는다.
+  "d1_databases": [{ "binding": "DB", "database_name": "toodle-admin", "database_id": "d47bab9e-75f5-463f-b45e-079aeb1ae90f" }],
+
+  "vars": { "REPO": "jun0isus15/toodle", "BRANCH": "main", "COMMIT_NAME": "jun0isus15", "COMMIT_EMAIL": "261586533+jun0isus15@users.noreply.github.com" }
+
+  // 비밀 값 네 가지는 편집기와 같다. ../README.md 참고. POLICY_AUD 는 이 앱의 것을 넣는다.
+}

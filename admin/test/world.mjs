@@ -33,7 +33,7 @@ export async function fakeGitHub() {
   const putCommit = (tree, message, parents, author) => { const s = sha('commit', Buffer.from(randomUUID())); commits.set(s, { tree, message, parents, author }); return s; };
 
   const files = new Map();
-  for (const dir of ['content/posts', 'public/images/posts']) {
+  for (const dir of ['content', 'public/images/posts', 'home']) {
     for (const f of await readdir(path.join(ROOT, dir), { recursive: true, withFileTypes: true })) {
       if (!f.isFile() || f.name.startsWith('.')) continue;
       const full = path.join(f.parentPath, f.name);
@@ -72,7 +72,7 @@ export async function fakeGitHub() {
     if (p === '/git/ref/heads/main') return send({ object: { sha: gh.head } });
     if (p.startsWith('/git/commits/')) return send({ tree: { sha: commits.get(p.slice(13)).tree } });
     if (p.startsWith('/git/trees/')) return send({ truncated: false, tree: [...trees.get(p.slice(11))].map(([k, s]) => ({ path: k, type: 'blob', sha: s })) });
-    if (p === '/actions/runs') return send({ workflow_runs: [{ status: 'completed', conclusion: 'success', html_url: 'https://example.test/run' }] });
+    if (p === '/actions/runs') return send({ workflow_runs: [{ status: 'completed', conclusion: 'success', html_url: 'https://example.test/run', display_title: '글 올림: 시험', created_at: '2027-01-01T08:39:35Z' }] });
 
     gh.writes++;
     const data = JSON.parse(body);
@@ -118,7 +118,9 @@ export async function fakeAccess() {
   return { issuer, ticket, close: () => server.close() };
 }
 
-export async function startAdmin({ gh, access, omit = [] }) {
+/** at 은 켤 서버의 폴더. 없으면 편집기, 'manage' 면 관리 화면. */
+export async function startAdmin({ gh, access, omit = [], at = '' }) {
+  const cwd = path.join(ADMIN, at);
   const dir = await mkdtemp(path.join(os.tmpdir(), 'toodle-admin-'));
   const vars = {
     TEAM_DOMAIN: access.issuer, POLICY_AUD: AUD, ALLOWED_EMAIL: ME,
@@ -129,11 +131,11 @@ export async function startAdmin({ gh, access, omit = [] }) {
   await writeFile(envFile, Object.entries(vars).map(([k, v]) => `${k}=${v}\n`).join(''));
   const env = { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1' };
 
-  const made = spawnSync(WRANGLER, ['d1', 'execute', 'toodle-admin', '--local', '--persist-to', dir, '--file', 'schema.sql'], { cwd: ADMIN, env, encoding: 'utf8' });
+  const made = spawnSync(WRANGLER, ['d1', 'execute', 'toodle-admin', '--local', '--persist-to', dir, '--file', path.join(ADMIN, 'schema.sql')], { cwd, env, encoding: 'utf8' });
   if (made.status) throw new Error(made.stdout + made.stderr);
 
   const port = await freePort();
-  const child = spawn(WRANGLER, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', String(await freePort()), '--persist-to', dir, '--env-file', envFile, '--show-interactive-dev-session=false'], { cwd: ADMIN, env });
+  const child = spawn(WRANGLER, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', String(await freePort()), '--persist-to', dir, '--env-file', envFile, '--show-interactive-dev-session=false'], { cwd, env });
   let log = '';
   child.stdout.on('data', (d) => (log += d));
   child.stderr.on('data', (d) => (log += d));
