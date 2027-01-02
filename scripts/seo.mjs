@@ -52,7 +52,7 @@ export async function writeSeo(dist) {
     `# toodle.page
 
 > 한국 히스토리 여행 블로그와 브라우저 게임. 국가유산 답사기와 박물관 전시 관람기를 직접 다녀와서 쓰고, 가는 방법·입장료·관람 시간을 확인한 날짜와 함께 적습니다.
-> A Korea history travel blog and browser games. First-hand visits to Korean heritage sites and museum exhibitions. Also in English, Japanese (/ja/) and German (/de/).
+> A Korea history travel blog and browser games. First-hand visits to Korean heritage sites and museum exhibitions. Also in English (/en/) and Japanese (/ja/).
 
 ## 한국어
 ${main}

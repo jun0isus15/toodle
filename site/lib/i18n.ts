@@ -11,11 +11,11 @@ import words from '../../content/blog-words.json';
 import { SITE } from '../consts';
 import type { Post } from './posts';
 
-export const LANGS = ['ko', 'en', 'ja', 'de'] as const;
+export const LANGS = ['ko', 'en', 'ja'] as const;
 export type Lang = (typeof LANGS)[number];
-export const NAMES: Record<Lang, string> = { ko: '한국어', en: 'English', ja: '日本語', de: 'Deutsch' };
-export const LOCALES: Record<Lang, string> = { ko: 'ko_KR', en: 'en_US', ja: 'ja_JP', de: 'de_DE' };
-const DATES: Record<Lang, string> = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', de: 'de-DE' };
+export const NAMES: Record<Lang, string> = { ko: '한국어', en: 'English', ja: '日本語' };
+export const LOCALES: Record<Lang, string> = { ko: 'ko_KR', en: 'en_US', ja: 'ja_JP' };
+const DATES: Record<Lang, string> = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' };
 
 /** getStaticPaths 에 쓰는 언어별 주소. 한국어는 언어 표시가 없다. */
 export const langPaths = () => LANGS.map((l) => ({ params: { lang: l === 'ko' ? undefined : l } }));
@@ -34,7 +34,7 @@ const warned = new Set<string>();
 /** 지금 짓는 페이지의 언어에 맞춘 도구들 */
 export function i18n(url: URL) {
   const inside = decodeURIComponent(url.pathname).slice(SITE.base.length);
-  const lang = (inside.match(/^\/(en|ja|de)(?=\/)/)?.[1] ?? 'ko') as Lang;
+  const lang = (inside.match(/^\/(en|ja)(?=\/)/)?.[1] ?? 'ko') as Lang;
   /** 언어와 상관없이 같은 주소. 예: /map/ */
   const page = lang === 'ko' ? inside : inside.slice(lang.length + 1);
 

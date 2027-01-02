@@ -2,7 +2,6 @@
   --ink: #17191c;
   --soft: #54585e;
   --ground: #f1f1f0;
-  --wall: #b8b4ac; /* 첫 사진 속 벽의 색. 사진 위쪽과 이어진다 */
   --accent: #9e3a2f; /* 블로그의 강조색 */
   --r: 10px;
   --page: 1180px;
@@ -45,31 +44,29 @@ a { color: inherit; text-decoration: none; }
 .lang ul { position: absolute; top: calc(100% + 6px); right: 0; min-width: 132px; padding: 6px; list-style: none; border-radius: var(--r); background: #fff; box-shadow: 0 8px 28px rgb(23 25 28 / 0.18); }
 .bar .lang li a { display: block; padding: 11px 14px; }
 html:lang(ja) body { font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; }
-html:lang(de) body { font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; } /* Pretendard 웹 글꼴에는 ä·ö가 없다 */
-html:is(:lang(ja), :lang(de)) :is(.hero h1, .bar .name) { font-family: 'Pretendard Variable', Pretendard, sans-serif; } /* 사이트 이름은 어느 언어에서나 같은 글꼴 */
+html:lang(ja) :is(.hero h1, .bar .name) { font-family: 'Pretendard Variable', Pretendard, sans-serif; } /* 사이트 이름은 어느 언어에서나 같은 글꼴 */
 
 .hero {
   position: relative; overflow: hidden;
-  height: calc(86svh - 52px); min-height: 540px; max-height: 900px;
-  background: var(--wall);
-  text-align: center;
+  height: calc(92svh - 52px); min-height: 540px; max-height: 1000px;
+  background: #0b1020; color: #fff; text-align: center;
 }
-.hero img {
-  position: absolute; inset: 37% 0 0; width: 100%; height: 63%;
-  object-fit: cover; object-position: 50% 78%;
-  -webkit-mask-image: linear-gradient(transparent, #000 34%);
-  mask-image: linear-gradient(transparent, #000 34%);
-}
-.hero .title { position: relative; padding: clamp(32px, 5.5svh, 60px) 20px 0; }
-h1 { font-size: clamp(50px, 11.5vw, 148px); font-weight: 700; line-height: 1; letter-spacing: -0.045em; }
-.hero .title > p:not(.go) { margin-top: 16px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 500; }
-
-/* 스크롤하는 동안 첫 화면을 붙잡아 두고 한강 야경으로 바꾼다 (home.js) */
-.hero .night { inset: 0; height: 100%; object-position: 84% 60%; opacity: var(--night, 0); transform: scale(calc(1.12 - 0.12 * var(--night, 0))); -webkit-mask-image: none; mask-image: none; }
-.hero .title { transition: color 0.35s; }
-.hero.dark .title { color: #fff; }
-.scene.pin { height: calc(190svh - 52px); min-height: 1000px; }
-.scene.pin .hero { position: sticky; top: 52px; height: calc(100svh - 52px); max-height: none; }
+.slides { display: flex; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.slides::-webkit-scrollbar { display: none; }
+.slides:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.slides figure { position: relative; flex: 0 0 100%; height: 100%; margin: 0; scroll-snap-align: start; }
+.slides figure img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.slides figcaption { position: absolute; top: 18px; left: 24px; max-width: calc(100% - 48px); margin: 0; padding: 5px 11px; border-radius: 6px; background: rgb(11 16 32 / 0.6); color: #fff; font-size: 14px; text-align: left; }
+.hero .title { position: absolute; inset: auto 0 0; padding: 120px 20px 28px; background: linear-gradient(transparent, rgb(6 9 20 / 0.72) 55%, rgb(6 9 20 / 0.86)); pointer-events: none; }
+.hero .title :is(a, button) { pointer-events: auto; }
+h1 { font-size: clamp(50px, 9vw, 120px); font-weight: 700; line-height: 1; letter-spacing: -0.045em; }
+.hero .title > p:not(.go, .turn) { margin-top: 12px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 500; }
+.turn { display: flex; justify-content: center; gap: 4px; margin-top: 12px; }
+.turn[hidden] { display: none; }
+.turn button { width: 44px; height: 44px; padding: 11px; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
+.turn button:hover { background: rgb(255 255 255 / 0.18); }
+.turn svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.turn [aria-pressed='false'] .play, .turn [aria-pressed='true'] .stop { display: none; }
 
 .go { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
 .go .btn { min-width: 156px; }
@@ -130,6 +127,10 @@ figcaption h3 { color: var(--ink); }
 .paths a { display: block; height: 100%; padding: 28px; border-radius: var(--r); background: #fff; transition: box-shadow 0.2s; }
 .paths a:hover { box-shadow: 0 8px 28px rgb(23 25 28 / 0.12); }
 .paths p { margin-top: 6px; color: var(--soft); }
+
+footer details { margin-top: 10px; }
+footer summary { cursor: pointer; }
+footer ul { margin: 10px 0 0; padding: 0; list-style: none; line-height: 1.8; }
 
 .count { padding: 56px 0; }
 .count[hidden] { display: none; }
@@ -197,7 +198,7 @@ footer { padding: 28px 24px; text-align: center; font-size: 14px; color: var(--s
   .games-top .title { padding: 48px 0 40px; }
   .games-top svg { height: 150px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .card:hover .shot > *, .hero .night { transform: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .card:hover .shot > * { transform: none; } }
 @media (max-width: 480px) {
   .bar { padding: 0 10px; gap: 0; font-size: 13px; }
   .bar .name { font-size: 15px; }

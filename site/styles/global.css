@@ -50,7 +50,7 @@
 }
 
 /* 다른 언어판은 컴퓨터에 있는 글꼴을 쓴다. Pretendard 웹글꼴에는 ä·ö·„ 가 없다. */
-html:is([lang='en'], [lang='de']) {
+html[lang='en'] {
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
@@ -60,19 +60,16 @@ html[lang='ja'] {
   --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
 }
 
-html:is([lang='en'], [lang='de'], [lang='ja']) body {
+html:is([lang='en'], [lang='ja']) body {
   font-family: var(--font-sans);
   word-break: normal;
   line-height: 1.75;
 }
 
-html:is([lang='en'], [lang='de'], [lang='ja']) :is(h1, h2, h3, h4, .font-serif) {
+html:is([lang='en'], [lang='ja']) :is(h1, h2, h3, h4, .font-serif) {
   font-family: var(--font-serif);
 }
 
-html[lang='de'] :is(p, dd) {
-  hyphens: auto;
-}
 
 /* ── 기본 요소 ───────────────────────────────────────────── */
 @layer base {

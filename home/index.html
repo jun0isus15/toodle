@@ -10,7 +10,7 @@
     <meta property="og:title" content="toodle.page" />
     <meta property="og:description" content="국가유산을 찾아다닌 기록과 직접 만든 게임이 있는 곳." />
     <meta property="og:url" content="https://toodle.page/" />
-    <meta property="og:image" content="https://toodle.page/img/stairs.webp" />
+    <meta property="og:image" content="https://toodle.page/img/hangang.webp" />
     <meta property="og:locale" content="ko_KR" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
     <link rel="stylesheet" href="/site.css" />
@@ -27,17 +27,30 @@
     </header>
 
     <main>
-      <div class="scene">
-      <section class="hero">
-        <img src="/img/stairs.webp" width="897" height="673" alt="위에서 내려다본 리움미술관의 나선 계단" fetchpriority="high" />
-        <img class="night" src="/img/hangang.webp" width="1920" height="1279" alt="불 켜진 당산철교가 강물에 비치는 한강 야경" fetchpriority="low" />
+      <section class="hero" aria-label="한국의 야경과 명소">
+        <div class="slides" tabindex="0" role="group" aria-label="사진 10장">
+          <figure><img src="/img/namsan.webp" width="1920" height="1280" alt="" style="object-position: 75% 50%" fetchpriority="high" /><figcaption>성수대교 너머 남산타워, 서울</figcaption></figure>
+          <figure><img src="/img/hangang.webp" width="1920" height="1279" alt="" style="object-position: 84% 50%" loading="lazy" /><figcaption>한강 건너에서 본 여의도와 당산철교, 서울</figcaption></figure>
+          <figure><img src="/img/bulguksa.webp" width="1920" height="1080" alt="" loading="lazy" /><figcaption>불국사, 경주</figcaption></figure>
+          <figure><img src="/img/wolji.webp" width="1920" height="1280" alt="" style="object-position: 50% 10%" loading="lazy" /><figcaption>동궁과 월지, 경주</figcaption></figure>
+          <figure><img src="/img/gyeongbokgung.webp" width="1920" height="1280" alt="" loading="lazy" /><figcaption>경복궁 근정전, 서울</figcaption></figure>
+          <figure><img src="/img/sungnyemun.webp" width="1920" height="1080" alt="" loading="lazy" /><figcaption>2006년의 숭례문, 서울</figcaption></figure>
+          <figure><img src="/img/banpo.webp" width="1920" height="1080" alt="" style="object-position: 25% 50%" loading="lazy" /><figcaption>반포대교 달빛무지개분수, 서울</figcaption></figure>
+          <figure><img src="/img/hwaseong.webp" width="1920" height="1389" alt="" style="object-position: 40% 40%" loading="lazy" /><figcaption>수원 화성</figcaption></figure>
+          <figure><img src="/img/cheomseongdae.webp" width="1920" height="1280" alt="" style="object-position: 48% 0%" loading="lazy" /><figcaption>첨성대, 경주</figcaption></figure>
+          <figure><img src="/img/gwangan.webp" width="1920" height="1177" alt="" style="object-position: 30% 50%" loading="lazy" /><figcaption>광안대교와 부산 도심</figcaption></figure>
+        </div>
         <div class="title">
           <h1>toodle.page</h1>
           <p>직접 다녀온 곳, 직접 만든 게임</p>
           <p class="go"><a class="btn red" href="/history-blog/">역사 여행 블로그</a><a class="btn light" href="/history-blog/map/">답사 지도</a></p>
+          <p class="turn" hidden>
+            <button type="button" data-go="-1" aria-label="이전 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+            <button type="button" data-play aria-label="자동 넘기기 멈춤" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="stop" d="M9 6v12M15 6v12" /><path class="play" d="M8 5l11 7-11 7z" /></svg></button>
+            <button type="button" data-go="1" aria-label="다음 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+          </p>
         </div>
       </section>
-      </div>
 
       <section class="pick">
         <div class="wrap">
@@ -117,6 +130,23 @@
       </section>
     </main>
 
-    <footer>toodle.page · <a href="/privacy/">방문 통계 안내</a><br /><span>한강 야경 사진</span>: <a href="https://commons.wikimedia.org/wiki/File:Dangsan_Railway_Bridge_Night_View.jpg">Tony</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></footer>
+    <footer>toodle.page · <a href="/privacy/">방문 통계 안내</a>
+      <details>
+        <summary>첫 화면 사진 출처</summary>
+        <ul>
+          <li><span>성수대교 너머 남산타워, 서울</span>: <a href="https://commons.wikimedia.org/wiki/File:Seongsu_Bridge_and_N_Seoul_Tower.jpg">travel oriented from Seoul, South Korea</a>, Public domain</li>
+          <li><span>한강 건너에서 본 여의도와 당산철교, 서울</span>: <a href="https://commons.wikimedia.org/wiki/File:Dangsan_Railway_Bridge_Night_View.jpg">Tony</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+          <li><span>불국사, 경주</span>: <a href="https://commons.wikimedia.org/wiki/File:Bulguksa_temple_entrance_gate_stairs_flower_bed_and_blue_sky_in_Gyeongju_South_Korea.jpg">Basile Morin</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
+          <li><span>동궁과 월지, 경주</span>: <a href="https://commons.wikimedia.org/wiki/File:Water_reflection_of_Donggung_Palace_in_Wolji_Pond_at_blue_hour_in_Gyeongju_South_Korea.jpg">Basile Morin</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
+          <li><span>경복궁 근정전, 서울</span>: <a href="https://commons.wikimedia.org/wiki/File:Night_of_Geunjeongjeon.jpg">Mg shin</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
+          <li><span>2006년의 숭례문, 서울</span>: <a href="https://commons.wikimedia.org/wiki/File:Seoul-Namdaemun-at.night-01.jpg">tylerdurden1</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
+          <li><span>반포대교 달빛무지개분수, 서울</span>: <a href="https://commons.wikimedia.org/wiki/File:Banpo_Bridge_Moonlight_Rainbow_Fountain_at_night_-_2023-08-14.jpg">Wvdp</a>, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
+          <li><span>수원 화성</span>: <a href="https://commons.wikimedia.org/wiki/File:Hwaseong_Fortress_at_night,_Suwon.4.jpg">Rtflakfizer</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
+          <li><span>첨성대, 경주</span>: <a href="https://commons.wikimedia.org/wiki/File:Cheomseongdae_Night_Violet.jpg">Brinacor</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
+          <li><span>광안대교와 부산 도심</span>: <a href="https://commons.wikimedia.org/wiki/File:Gwangandaegyo_Bridge_in_Busan,_South_Korea_(iau2207b).tiff">Busan Tourism Organization</a>, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a></li>
+        </ul>
+        <p>모두 위키미디어 공용의 사진이며, 크기를 줄이고 화면에 맞게 잘라 보여 줍니다.</p>
+      </details>
+    </footer>
   </body>
 </html>

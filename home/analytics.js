@@ -34,7 +34,7 @@
   // 추적 거부를 켠 방문자와 자동 프로그램은 세지 않는다
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || navigator.webdriver) return;
 
-  const path = location.pathname.replace(/^\/(en|ja|de)(?=\/)/, ''); // 어느 언어로 봐도 같은 게임과 글로 센다
+  const path = location.pathname.replace(/^\/(en|ja)(?=\/)/, ''); // 어느 언어로 봐도 같은 게임과 글로 센다
   const sent = new Set();
   function count(event, from) {
     if (sent.has(event)) return;

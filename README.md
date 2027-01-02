@@ -6,7 +6,7 @@
 | `toodle.page/karl/` | Karl 소개 | `home/karl/` |
 | `toodle.page/games/` | 게임 목록과 게임 | `home/games/` (목록 카드는 `content/games.json`) |
 | `toodle.page/history-blog/` | 걷고 보다 — 국가유산 답사기와 전시 관람기 | `site/`, `content/` |
-| `toodle.page/en/`, `/ja/`, `/de/` | 메인, 게임, Karl 의 영어·일본어·독일어판 | 빌드할 때 한국어 페이지와 `content/translations.json` 으로 만듦 |
+| `toodle.page/en/`, `/ja/` | 메인, 게임, Karl 의 영어·일본어판 | 빌드할 때 한국어 페이지와 `content/translations.json` 으로 만듦 |
 
 한국어 문장을 고치면 `content/translations.json` 의 같은 문장도 고칩니다. 번역이 없는 문장은 한국어로 나오고 빌드 기록에 표시됩니다.
 게임 안의 글자는 `content/game-translations/게임주소.json` 에 있습니다. 이 파일이 있는 게임만 언어별 판이 만들어지고, 게임 HTML 에는 `<!-- 언어 고르기 -->` 자리가 있어야 합니다.

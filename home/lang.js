@@ -4,7 +4,7 @@
  * 검색 로봇은 옮기지 않는다. 옮기면 한국어 페이지가 검색에서 빠진다.
  */
 (() => {
-  const LANGS = ['ko', 'en', 'ja', 'de'];
+  const LANGS = ['ko', 'en', 'ja'];
   const BOT = /bot|crawl|spider|slurp|yeti|headless|lighthouse|preview|scrap/i;
 
   addEventListener('click', (e) => {

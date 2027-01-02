@@ -5,8 +5,8 @@
  * 게임 안의 글자는 코드 곳곳에 있어서, content/game-translations/게임주소.json 에 적힌 조각을 코드에서 찾아 바꾼다.
  */
 const SITE = 'https://toodle.page';
-const NAMES = { ko: '한국어', en: 'English', ja: '日本語', de: 'Deutsch' };
-const LOCALES = { ko: 'ko_KR', en: 'en_US', ja: 'ja_JP', de: 'de_DE' };
+const NAMES = { ko: '한국어', en: 'English', ja: '日本語' };
+const LOCALES = { ko: 'ko_KR', en: 'en_US', ja: 'ja_JP' };
 const HANGUL = /[가-힣]/;
 export const LANGS = Object.keys(NAMES);
 
