@@ -49,20 +49,25 @@ export function github(env) {
       return Buffer.from(f.content, 'base64').toString('utf8');
     },
 
-    /** 공개 글 전체를 요청 한 번으로 읽는다. */
-    async posts() {
+    /** 폴더 하나의 파일 내용을 요청 한 번으로 모두 읽는다. 폴더가 없으면 빈 배열. */
+    async texts(dir) {
       const [owner, name] = env.REPO.split('/');
       const query = `query($owner:String!,$name:String!,$expr:String!){
         repository(owner:$owner,name:$name){ object(expression:$expr){ ... on Tree {
           entries { name oid object { ... on Blob { text } } } } } } }`;
       const r = await json(`${base}/graphql`, {
         method: 'POST',
-        body: { query, variables: { owner, name, expr: `${env.BRANCH}:content/posts` } },
+        body: { query, variables: { owner, name, expr: `${env.BRANCH}:${dir}` } },
       });
       if (r.errors) throw new Error(`GitHub 오류: ${r.errors[0]?.message}`);
-      return (r.data.repository?.object?.entries ?? [])
+      return (r.data.repository?.object?.entries ?? []).map((e) => ({ name: e.name, sha: e.oid, text: e.object?.text ?? '' }));
+    },
+
+    /** 공개 글 전체. */
+    async posts() {
+      return (await this.texts('content/posts'))
         .filter((e) => e.name.endsWith('.md'))
-        .map((e) => ({ slug: e.name.replace(/\.md$/, ''), sha: e.oid, raw: e.object?.text ?? '' }));
+        .map((e) => ({ slug: e.name.replace(/\.md$/, ''), sha: e.sha, raw: e.text }));
     },
 
     /** 공개 글 한 편. 없으면 null. */

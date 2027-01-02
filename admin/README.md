@@ -25,7 +25,7 @@ npm run local    # http://127.0.0.1:4330 — 가짜 GitHub 라서 진짜 글은 
 
 ## 관리 화면 (`manage/`, `admin.toodle.page`)
 
-글 목록을 보고 내리거나, 게임 카드(`content/games.json`)를 고치고, 방문 통계를 봅니다.
+글 목록을 보고 내리거나, 게임 카드(`content/games.json`)를 고치고, 픽셀드로우 그림(`content/pixel-arts/`)을 올리고, 방문 통계를 봅니다.
 편집기와 **같은 서버**입니다. `worker/index.mjs` 가 주소를 보고 화면을 고르며, 로그인 잠금과 비밀 값도 함께 씁니다.
 그래서 `npm run deploy` 한 번에 편집기와 관리 화면이 같이 올라갑니다.
 `npm run local:manage` → http://127.0.0.1:4331 (가짜 GitHub, 지어낸 통계)

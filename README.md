@@ -7,6 +7,9 @@
 | `toodle.page/games/` | 게임 목록과 게임 | `home/games/` (목록 카드는 `content/games.json`) |
 | `toodle.page/history-blog/` | 걷고 보다 — 국가유산 답사기와 전시 관람기 | `site/`, `content/` |
 
+픽셀드로우에 모두에게 보일 그림은 `admin.toodle.page` 의 게임 화면에서만 올립니다. `content/pixel-arts/` 에 그림마다 파일 하나로 쌓이고,
+빌드할 때 `games/pixeldraw/arts.json` 으로 모입니다.
+
 방문 횟수는 쿠키 없이 `home/analytics.js` 가 세고 `admin/count/` 가 모읍니다. 게임을 추가할 때는 그 게임의 `<head>` 에
 `<script src="/analytics.js" data-game="게임 이름" data-start="#시작버튼" defer></script>` 를 넣습니다.
 

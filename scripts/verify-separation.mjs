@@ -28,6 +28,7 @@ const FORBIDDEN = [
   { needle: '/api/comments/published', why: '올라간 댓글 목록 API' },
   { needle: '/api/stage', why: '온라인 admin 공개 API' },
   { needle: '/api/restore', why: '온라인 admin 휴지통 API' },
+  { needle: '/api/pixel-art', why: '픽셀드로우 그림 올리기 API' },
 ];
 
 /** dist 에 반드시 있어야 하는 공개 페이지 */
@@ -36,7 +37,7 @@ const REQUIRED = [
   'karl/index.html',
   'privacy/index.html',
   'analytics.js',
-  ...['index.html', 'voyage-marble/index.html', 'watercraft/index.html', 'pixeldraw/index.html'].map((f) => `games/${f}`),
+  ...['index.html', 'voyage-marble/index.html', 'watercraft/index.html', 'pixeldraw/index.html', 'pixeldraw/arts.json'].map((f) => `games/${f}`),
   ...['index.html', 'map/index.html', 'heritage/index.html', 'about/index.html', 'rss.xml'].map((f) => `history-blog/${f}`),
 ];
 

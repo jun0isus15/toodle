@@ -56,7 +56,8 @@ export async function fakeGitHub() {
     const at = (ref) => trees.get(commits.get(!ref || ref === 'main' ? gh.head : ref).tree);
 
     if (p === '/graphql') {
-      const entries = [...gh.files()].filter(([f]) => /^content\/posts\/[^/]+$/.test(f)).map(([f, s]) => ({ name: f.split('/').pop(), oid: s, object: { text: blobs.get(s).toString('utf8') } }));
+      const dir = `${JSON.parse(body).variables.expr.split(':')[1]}/`;
+      const entries = [...gh.files()].filter(([f]) => f.startsWith(dir) && !f.slice(dir.length).includes('/')).map(([f, s]) => ({ name: f.split('/').pop(), oid: s, object: { text: blobs.get(s).toString('utf8') } }));
       return send({ data: { repository: { object: { entries } } } });
     }
     if (p.startsWith('/contents/')) {

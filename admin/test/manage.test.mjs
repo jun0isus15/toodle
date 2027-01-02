@@ -44,7 +44,7 @@ test('화면과 게임 사진이 열린다', async () => {
 test('순서·숨기기·글자를 고치면 커밋 하나로 올라간다', async () => {
   const { games, rev, unlisted } = await get('/api/games');
   assert.deepEqual(unlisted, []);
-  const next = [{ ...games[1], name: '새 이름' }, { ...games[0], hidden: true }];
+  const next = [{ ...games[1], name: '새 이름' }, { ...games[0], hidden: true }, ...games.slice(2)];
   const before = gh.head;
   const r = await post('/api/games', { games: next, rev });
   assert.ok(r.ok, r.error);

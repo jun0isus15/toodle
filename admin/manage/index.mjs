@@ -3,14 +3,20 @@
  *
  * 글은 목록을 보고 내리는 것까지만 한다. 쓰고 공개하는 일은 내용을 검사하는 편집기가 맡는다.
  * 게임 카드는 content/games.json 하나를 고쳐 커밋 하나로 올린다.
+ * 픽셀드로우 그림은 content/pixel-arts/ 에 하나씩 파일로 올린다. 공개 사이트에는 올리는 길이 없다.
  */
 import { problemsIn } from '../../scripts/games.mjs';
+import { DIR, ID, MAX_ARTS, collect, problemIn, titleProblem } from '../../scripts/pixel-arts.mjs';
 import { Conflict } from '../worker/github.mjs';
 import { cleanPhoto } from '../worker/photo.mjs';
 import { BadRequest, json, postRoutes, readJson } from '../worker/server.mjs';
 
 const LIST = 'content/games.json';
 const MAX_IMAGE = 1_450_000;
+const artFile = (id) => {
+  if (!ID.test(id)) throw new BadRequest('잘못된 그림입니다.');
+  return `${DIR}/${id}.json`;
+};
 const gamePage = (slug) => `home/games/${slug}/index.html`;
 
 /** 기간 안의 집계. country 를 주면 그 나라만. 나라 목록은 언제나 전체를 준다. */
@@ -88,5 +94,44 @@ export const manageRoutes = {
       return changes;
     });
     return json({ ok: true, rev: await gh.blobAt(done.commit, LIST), commit: done.commit, changed: done.changed });
+  },
+
+  'GET /api/pixel-arts': async ({ gh }) => json({ arts: collect((await gh.texts(DIR)).filter((f) => f.name.endsWith('.json'))) }),
+
+  'POST /api/pixel-art': async ({ request, gh }) => {
+    const { title, width, height, palette, rle } = await readJson(request);
+    const art = { title: typeof title === 'string' ? title.trim() : title, width, height, palette, rle, createdAt: new Date().toISOString() };
+    const problem = problemIn(art);
+    if (problem) throw new BadRequest(problem);
+    const id = `pub_${crypto.randomUUID().replaceAll('-', '')}`;
+    const done = await gh.commit(`픽셀드로우 그림 올림: ${art.title}`, (files) => {
+      if ([...files.keys()].filter((f) => f.startsWith(`${DIR}/`)).length >= MAX_ARTS) throw new BadRequest(`그림은 ${MAX_ARTS}개까지 올릴 수 있습니다. 안 쓰는 그림을 먼저 내려 주세요.`);
+      return [{ path: artFile(id), mode: '100644', type: 'blob', content: `${JSON.stringify(art)}\n` }];
+    });
+    return json({ ok: true, art: { id, ...art }, commit: done.commit });
+  },
+
+  /** 제목만 바꾼다. 그림을 바꾸면 색칠하던 사람의 진행이 어긋나므로 새로 올리게 한다. */
+  'POST /api/pixel-art-title': async ({ request, gh, env }) => {
+    const { id, title } = await readJson(request);
+    const path = artFile(id);
+    const problem = titleProblem(title);
+    if (problem) throw new BadRequest(problem);
+    const done = await gh.commit(`픽셀드로우 그림 제목 고침: ${title.trim()}`, async (files) => {
+      if (!files.has(path)) throw new Conflict('이미 내린 그림입니다. 화면을 새로 고쳐 주세요.');
+      const art = JSON.parse(await gh.text(path, env.BRANCH));
+      return [{ path, mode: '100644', type: 'blob', content: `${JSON.stringify({ ...art, title: title.trim() })}\n` }];
+    });
+    return json({ ok: true, commit: done.commit });
+  },
+
+  'POST /api/pixel-art-remove': async ({ request, gh }) => {
+    const { id } = await readJson(request);
+    const path = artFile(id);
+    const done = await gh.commit('픽셀드로우 그림 내림', (files) => {
+      if (!files.has(path)) throw new Conflict('이미 내린 그림입니다. 화면을 새로 고쳐 주세요.');
+      return [{ path, mode: '100644', type: 'blob', sha: null }];
+    });
+    return json({ ok: true, commit: done.commit });
   },
 };

@@ -105,3 +105,13 @@ fieldset { min-width: 0; padding: 0; border: 0; }
   .pair .btn { grid-area: 1 / 2 / 3; align-self: start; }
   .save { padding: 12px 16px; }
 }
+
+/* 픽셀드로우 그림 올리기 */
+.ready { display: flex; gap: 24px; align-items: flex-start; }
+.ready canvas { flex: none; max-width: 256px; border: 1px solid var(--line); border-radius: 6px; background: var(--ground); }
+.ready .form { flex: 1; min-width: 0; padding: 0; }
+.convert { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
+.form .check input { width: 18px; }
+.arts { border: 1px solid var(--line); }
+.arts canvas { flex: none; width: 60px; height: 60px; object-fit: contain; }
+@media (max-width: 720px) { .ready { flex-direction: column; } .arts .what { flex-basis: 60%; } }

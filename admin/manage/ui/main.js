@@ -1,5 +1,6 @@
 import { shrinkPhoto } from '../../../studio/photo.js';
 import { problemsIn } from '../../../scripts/games.mjs';
+import { pixelArts } from './pixel-arts.js';
 
 const SITE = 'https://toodle.page';
 const WRITER = 'https://writer.toodle.page';
@@ -46,6 +47,7 @@ const run = (fn) => async (e) => {
 
 const when = (iso) => new Date(iso).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const pages = {};
+const arts = pixelArts({ h, say, api, run, watch: (...a) => watch(...a) });
 
 let watching = 0;
 async function watch(sha, what) {
@@ -189,7 +191,8 @@ function gameItem(g, i, redraw) {
         field('이미지 설명 (화면을 못 보는 사람에게 읽어 줍니다)', g.image.alt, (v) => (g.image.alt = v), { maxLength: 120 }),
         pairs('특징', g.facts, ['이름', '값'], redraw),
         pairs('게임 방법', g.how, ['조작이나 상황', '설명'], redraw),
-        h('p', { className: 'addr' }, '게임 주소: ', h('a', { href: `${SITE}/games/${g.slug}/`, target: '_blank', rel: 'noopener' }, `toodle.page/games/${g.slug}/`)))));
+        h('p', { className: 'addr' }, '게임 주소: ', h('a', { href: `${SITE}/games/${g.slug}/`, target: '_blank', rel: 'noopener' }, `toodle.page/games/${g.slug}/`)))),
+    g.slug === 'pixeldraw' && arts.panel());
 }
 
 pages.games = async () => {

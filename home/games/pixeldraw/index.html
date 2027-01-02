@@ -120,6 +120,15 @@
 
     <!-- ===================== 1. 갤러리 뷰 ===================== -->
     <section id="galleryView" class="space-y-6">
+      <!-- 관리 화면에서 올린 그림 -->
+      <div id="publishedSection" class="hidden space-y-6 pb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">색칠할 그림</h2>
+          <p class="text-sm text-slate-500 mt-1">마음에 드는 그림을 골라 번호에 맞춰 색칠해 보세요. 색칠한 데까지 이 브라우저에 저장됩니다.</p>
+        </div>
+        <div id="publishedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <h2 class="text-2xl font-extrabold text-slate-900">내 픽셀아트 갤러리</h2>
@@ -592,6 +601,7 @@
     // =========================================================================
     const STORAGE_KEY_ARTWORKS = 'pixeldraw_artworks_v1';
     const STORAGE_KEY_PALETTE = 'pixeldraw_palette_v1';
+    const STORAGE_KEY_PUBLISHED = 'pixeldraw_published_progress_v1'; // { 그림 id: 색칠한 칸 }
     const PRESET_SIZES = [8, 16, 24, 32, 48, 64, 96, 128];
     const MAX_CANVAS_DIM = 256;
     const MIN_ZOOM = 0.25;
@@ -606,6 +616,7 @@
     const appState = {
       view: 'gallery', // 'gallery' | 'editor' | 'play'
       artworks: [],
+      published: [], // 관리 화면에서 올린 그림. 색칠만 할 수 있다.
       isMuted: false,
       audioCtx: null,
       spacePressed: false,
@@ -900,6 +911,44 @@
       }
     }
 
+    const findArt = (id) => appState.artworks.find(a => a.id === id) || appState.published.find(a => a.id === id);
+
+    function readPublishedProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_PUBLISHED)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    /** 색칠한 데까지 저장한다. 올라온 그림은 진행만 남기고 그림은 저장하지 않는다. */
+    function saveProgress(art) {
+      if (!appState.published.includes(art)) return saveArtworksToStorage();
+      try {
+        localStorage.setItem(STORAGE_KEY_PUBLISHED, JSON.stringify({ ...readPublishedProgress(), [art.id]: encodeBoolRLE(art.progress) }));
+      } catch (e) {
+        showToast('저장 공간이 부족하여 저장에 실패했습니다. 불필요한 작품을 정리해 주세요.');
+      }
+    }
+
+    /** 관리 화면에서 올린 그림을 받아 온다. 받지 못해도 내 그림은 그대로 쓸 수 있다. */
+    async function loadPublished() {
+      try {
+        const res = await fetch('arts.json', { cache: 'no-cache' });
+        if (!res.ok) return;
+        const saved = readPublishedProgress();
+        appState.published = (await res.json()).map(({ id, title, width, height, palette, rle }) => ({
+          id, title, width, height,
+          size: Math.max(width, height),
+          grid: decodeGridRLE({ palette, rle }, width * height),
+          progress: decodeBoolRLE(saved[id], width * height)
+        }));
+        if (appState.view === 'gallery') renderGallery();
+      } catch (e) {
+        console.error('올라온 그림 불러오기 오류:', e);
+      }
+    }
+
     function savePaletteToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY_PALETTE, JSON.stringify(appState.editor.palette));
@@ -1053,6 +1102,9 @@
       const gridEl = document.getElementById('galleryGrid');
       const countBadge = document.getElementById('galleryCountBadge');
 
+      document.getElementById('publishedSection').classList.toggle('hidden', appState.published.length === 0);
+      fillGalleryGrid(document.getElementById('publishedGrid'), appState.published, false);
+
       if (appState.artworks.length === 0) {
         emptyEl.classList.remove('hidden');
         gridEl.classList.add('hidden');
@@ -1065,9 +1117,14 @@
       countBadge.classList.remove('hidden');
       countBadge.textContent = `총 ${appState.artworks.length}개의 작품`;
 
+      fillGalleryGrid(gridEl, appState.artworks, true);
+    }
+
+    /** 작품 카드를 채운다. 수정과 삭제는 내 작품(mine)에만 있다. */
+    function fillGalleryGrid(gridEl, artworks, mine) {
       gridEl.innerHTML = '';
 
-      appState.artworks.forEach((art) => {
+      artworks.forEach((art) => {
         const w = art.width || art.size || 16;
         const h = art.height || art.size || 16;
         const percent = calculateArtworkCompletion(art);
@@ -1096,20 +1153,20 @@
             <button onclick="openPlayMode('${art.id}')" class="col-span-2 btn-pop py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs">
               플레이
             </button>
-            <button onclick="openEditor('${art.id}')" class="btn-pop py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+            ${mine ? `<button onclick="openEditor('${art.id}')" class="btn-pop py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
               수정
-            </button>
-            <button onclick="copyArtworkAsImage('${art.id}')" title="이미지로 복사" class="btn-pop py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs">
+            </button>` : ''}
+            <button onclick="copyArtworkAsImage('${art.id}')" title="이미지로 복사" class="${mine ? '' : 'col-span-2'} btn-pop py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs">
               복사
             </button>
           </div>
-          <div class="grid grid-cols-2 gap-1.5">
+          <div class="grid ${mine ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">
             <button onclick="confirmResetProgress('${art.id}')" title="색칠 진행 초기화" class="btn-pop py-1.5 rounded-xl text-amber-600 hover:bg-amber-50 font-bold text-[11px] transition">
               진행 초기화
             </button>
-            <button onclick="confirmDeleteArtwork('${art.id}')" class="btn-pop py-1.5 rounded-xl text-rose-500 hover:bg-rose-50 font-bold text-[11px] transition">
+            ${mine ? `<button onclick="confirmDeleteArtwork('${art.id}')" class="btn-pop py-1.5 rounded-xl text-rose-500 hover:bg-rose-50 font-bold text-[11px] transition">
               작품 삭제
-            </button>
+            </button>` : ''}
           </div>
         `;
 
@@ -1152,7 +1209,7 @@
     }
 
     function confirmResetProgress(id) {
-      const art = appState.artworks.find(a => a.id === id);
+      const art = findArt(id);
       if (!art) return;
       openConfirmModal(
         '진행 상황 초기화',
@@ -1163,7 +1220,7 @@
           const w = art.width || art.size || 16;
           const h = art.height || art.size || 16;
           art.progress = new Array(w * h).fill(false);
-          saveArtworksToStorage();
+          saveProgress(art);
           renderGallery();
           showToast('색칠 진행 상황이 초기화되었습니다.');
         }
@@ -1830,7 +1887,7 @@
     // 6. 플레이 모드 (No.Draw 숫자 색칠하기) 로직
     // =========================================================================
     function openPlayMode(artworkId) {
-      const art = appState.artworks.find(a => a.id === artworkId);
+      const art = findArt(artworkId);
       if (!art) return;
 
       const pl = appState.play;
@@ -1884,7 +1941,7 @@
 
     function confirmResetCurrentPlay() {
       const pl = appState.play;
-      const art = appState.artworks.find(a => a.id === pl.artworkId);
+      const art = findArt(pl.artworkId);
       if (!art) return;
       openConfirmModal(
         '처음부터 다시 색칠하기',
@@ -1893,7 +1950,7 @@
         'bg-amber-500 hover:bg-amber-600',
         () => {
           art.progress = new Array(pl.width * pl.height).fill(false);
-          saveArtworksToStorage();
+          saveProgress(art);
           openPlayMode(art.id);
           showToast('진행 상황이 초기화되었습니다.');
         }
@@ -2091,10 +2148,10 @@
       const colorEntry = pl.colorMap[pl.selectedNum - 1];
       if (colorEntry) colorEntry.remaining--;
 
-      const art = appState.artworks.find(a => a.id === pl.artworkId);
+      const art = findArt(pl.artworkId);
       if (art) {
         art.progress = [...pl.progress];
-        saveArtworksToStorage();
+        saveProgress(art);
       }
 
       if (colorEntry && colorEntry.remaining === 0) {
@@ -2146,7 +2203,7 @@
 
     function downloadFinishedPng() {
       const pl = appState.play;
-      const art = appState.artworks.find(a => a.id === pl.artworkId);
+      const art = findArt(pl.artworkId);
       if (!art) return;
 
       const exportScale = Math.max(4, Math.floor(1024 / Math.max(pl.width, pl.height)));
@@ -2391,7 +2448,7 @@
     }
 
     function copyArtworkAsImage(id) {
-      const art = appState.artworks.find(a => a.id === id);
+      const art = findArt(id);
       if (!art) return;
       copyGridAsImageToClipboard(art.width || art.size || 16, art.height || art.size || 16, art.grid);
     }
@@ -2779,6 +2836,7 @@
     window.onload = function () {
       loadFromStorage();
       goToGallery();
+      loadPublished();
     };
   </script>
 </body>
