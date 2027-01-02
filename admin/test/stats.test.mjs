@@ -73,3 +73,15 @@ test('한 곳에서 너무 많이 보내면 막는다', async () => {
   const all = await Promise.all(Array.from({ length: 80 }, () => hit({ event: 'visit', path: '/' })));
   assert.ok(all.includes(429));
 });
+
+test('메인 페이지에는 최근 7일의 날짜별 방문 수와 나라 수만 나간다', async () => {
+  const res = await fetch(`${counter.url}/summary`);
+  assert.equal(res.headers.get('access-control-allow-origin'), SITE);
+  const s = await res.json();
+  assert.deepEqual(Object.keys(s).sort(), ['countries', 'days']);
+  assert.equal(s.days.length, 7);
+  assert.deepEqual(s.days[3], { day: day(3), n: 5 });
+  assert.equal(s.days[2].n, 0);
+  assert.ok(s.days.every((d) => Object.keys(d).join() === 'day,n'));
+  assert.ok(s.countries >= 1);
+});

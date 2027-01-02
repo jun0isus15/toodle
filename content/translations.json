@@ -87,5 +87,10 @@
   "색칠": { "en": "Color", "ja": "色ぬり", "de": "Ausmalen" },
   "저장한 그림을 열고 번호에 맞는 색을 골라 칸을 칠합니다": { "en": "Open a saved picture, pick the color for each number and fill in the squares", "ja": "保存した絵を開き、番号に合う色を選んでマスをぬります", "de": "Öffne ein gespeichertes Bild, wähle die Farbe zur Zahl und fülle die Felder aus" },
   "저장": { "en": "Saving", "ja": "保存", "de": "Speichern" },
-  "그림과 색칠한 데까지 쓰던 브라우저에 저장됩니다": { "en": "Pictures and your coloring progress are saved in the browser you used", "ja": "絵と色ぬりの途中経過は、使っているブラウザーに保存されます", "de": "Bilder und Fortschritt werden in dem Browser gespeichert, den du benutzt" }
+  "그림과 색칠한 데까지 쓰던 브라우저에 저장됩니다": { "en": "Pictures and your coloring progress are saved in the browser you used", "ja": "絵と色ぬりの途中経過は、使っているブラウザーに保存されます", "de": "Bilder und Fortschritt werden in dem Browser gespeichert, den du benutzt" },
+  "불 켜진 당산철교가 강물에 비치는 한강 야경": {"en": "Lights of Dangsan Railway Bridge reflected in the Han River at night", "ja": "漢江の夜景。川面に映る堂山鉄橋の明かり", "de": "Die beleuchtete Dangsan-Eisenbahnbrücke spiegelt sich nachts im Han-Fluss"},
+  "최근 7일 방문": {"en": "Visits, last 7 days", "ja": "直近7日間の訪問", "de": "Besuche, letzte 7 Tage"},
+  "방문한 나라": {"en": "Countries", "ja": "訪問元の国", "de": "Länder"},
+  "날짜별 방문 수": {"en": "Visits by day", "ja": "日別の訪問数", "de": "Besuche pro Tag"},
+  "한강 야경 사진": {"en": "Han River night photo", "ja": "漢江の夜景写真", "de": "Nachtfoto des Han-Flusses"}
 }

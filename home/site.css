@@ -64,6 +64,13 @@ html:is(:lang(ja), :lang(de)) :is(.hero h1, .bar .name) { font-family: 'Pretenda
 h1 { font-size: clamp(50px, 11.5vw, 148px); font-weight: 700; line-height: 1; letter-spacing: -0.045em; }
 .hero .title > p:not(.go) { margin-top: 16px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 500; }
 
+/* 스크롤하는 동안 첫 화면을 붙잡아 두고 한강 야경으로 바꾼다 (home.js) */
+.hero .night { inset: 0; height: 100%; object-position: 84% 60%; opacity: var(--night, 0); transform: scale(calc(1.12 - 0.12 * var(--night, 0))); -webkit-mask-image: none; mask-image: none; }
+.hero .title { transition: color 0.35s; }
+.hero.dark .title { color: #fff; }
+.scene.pin { height: calc(190svh - 52px); min-height: 1000px; }
+.scene.pin .hero { position: sticky; top: 52px; height: calc(100svh - 52px); max-height: none; }
+
 .go { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
 .go .btn { min-width: 156px; }
 
@@ -124,6 +131,17 @@ figcaption h3 { color: var(--ink); }
 .paths a:hover { box-shadow: 0 8px 28px rgb(23 25 28 / 0.12); }
 .paths p { margin-top: 6px; color: var(--soft); }
 
+.count { padding: 56px 0; }
+.count[hidden] { display: none; }
+.count .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 32px 72px; }
+.count dl { display: flex; gap: 40px; margin: 0; }
+.count dt { font-size: 14px; color: var(--soft); }
+.count dd { margin: 4px 0 0; font-size: 40px; font-weight: 700; line-height: 1.1; }
+.count ol { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.count li { display: flex; flex-direction: column-reverse; align-items: center; width: 34px; font-size: 12px; color: var(--soft); white-space: nowrap; }
+.count li i { width: 22px; min-height: 2px; margin: 4px 0 6px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.count li b { font-weight: 600; color: var(--ink); }
+
 footer { padding: 28px 24px; text-align: center; font-size: 14px; color: var(--soft); }
 
 /* 게임 화면처럼 칸을 가득 채우는 그림 */
@@ -179,7 +197,7 @@ footer { padding: 28px 24px; text-align: center; font-size: 14px; color: var(--s
   .games-top .title { padding: 48px 0 40px; }
   .games-top svg { height: 150px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .card:hover .shot > * { transform: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .card:hover .shot > *, .hero .night { transform: none; } }
 @media (max-width: 480px) {
   .bar { padding: 0 10px; gap: 0; font-size: 13px; }
   .bar .name { font-size: 15px; }

@@ -3,6 +3,8 @@
  *
  * 방문자를 구분하는 값은 저장하지 않는다. 쿠키도 없다.
  * "그 시각, 그 나라에서, 그 글을 연 횟수"처럼 합친 숫자만 하나씩 올린다.
+ *
+ * GET /summary 는 메인 페이지 그래프가 읽는 최근 7일의 날짜별 방문 수와 나라 수. 누구나 볼 수 있다.
  */
 const SITE = 'https://toodle.page';
 const EVENTS = new Set(['visit', 'open', 'start', 'done', 's30', 's60', 's180', 's600']);
@@ -35,8 +37,28 @@ async function known(path, url, env) {
   return true;
 }
 
+const koreaDay = (ago) => new Date(Date.now() + 9 * 3600_000 - ago * 86400_000).toISOString().slice(0, 10);
+
+async function summary(request, env) {
+  const { success } = await env.LIMIT.limit({ key: `summary ${request.headers.get('cf-connecting-ip') ?? 'none'}` });
+  if (!success) return reply(429);
+  const since = koreaDay(6);
+  const [visits, first, countries] = await env.STATS.batch([
+    env.STATS.prepare("SELECT day, SUM(n) AS n FROM hits WHERE event = 'visit' AND day >= ? GROUP BY day").bind(since),
+    env.STATS.prepare('SELECT MIN(day) AS day FROM hits'),
+    env.STATS.prepare("SELECT COUNT(DISTINCT country) AS n FROM hits WHERE event = 'visit' AND day >= ? AND country NOT IN ('', 'XX', 'T1')").bind(since),
+  ]);
+  const count = new Map(visits.results.map((r) => [r.day, r.n]));
+  const days = [6, 5, 4, 3, 2, 1, 0].map(koreaDay).filter((day) => day >= (first.results[0].day ?? '9')); // 세기 전의 날은 0 이 아니라 없는 날이다
+  return Response.json(
+    { days: days.map((day) => ({ day, n: count.get(day) ?? 0 })), countries: countries.results[0].n },
+    { headers: { 'access-control-allow-origin': SITE, 'cache-control': 'public, max-age=300' } },
+  );
+}
+
 export default {
   async fetch(request, env) {
+    if (request.method === 'GET' && new URL(request.url).pathname === '/summary') return summary(request, env);
     if (request.method !== 'POST') return reply(405);
     if (request.headers.get('origin') !== SITE) return reply(403);
     const ua = request.headers.get('user-agent') ?? '';
