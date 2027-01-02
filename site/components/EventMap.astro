@@ -1,0 +1,89 @@
+---
+/** 행사가 열리는 곳의 지도. 같은 곳의 행사는 핀 하나에 모은다. */
+import 'leaflet/dist/leaflet.css';
+import { i18n } from '../lib/i18n';
+
+export interface Spot {
+  lat: number;
+  lng: number;
+  kind: 'palace' | 'museum' | 'local';
+  name: string;
+  /** 시·군 중심에 찍은 대략 위치 */
+  rough: boolean;
+  events: { title: string; url: string; when: string; end: string }[];
+}
+interface Props {
+  spots: Spot[];
+  missing: number;
+}
+const { spots, missing } = Astro.props;
+const { t } = i18n(Astro.url);
+const legend = [
+  { kind: 'palace', color: '#9E3A2F', name: '궁궐·종묘·조선왕릉 행사' },
+  { kind: 'museum', color: '#2F5E9E', name: '국립박물관 전시' },
+  { kind: 'local', color: '#4B7A3C', name: '지역 국가유산 행사' },
+].filter((l) => spots.some((s) => s.kind === l.kind));
+const rough = spots.some((s) => s.rough);
+---
+
+<section class="mb-12">
+  <h2 class="font-serif text-xl font-bold mb-2">{t('행사 지도')}</h2>
+  <ul class="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-xs text-ink-soft">
+    {legend.map((l) => <li class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-full" style={`background:${l.color}`} />{t(l.name)}</li>)}
+    {rough && <li class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-full border-2" style="border-color:#4B7A3C" />{t('대략 위치(시·군 중심)')}</li>}
+  </ul>
+  <div id="event-map" class="w-full rounded border border-rule bg-paper-raised z-0" style="height:420px" role="application" aria-label={t('행사 지도')} data-spots={JSON.stringify(spots)} data-rough={t('대략 위치(시·군 중심)')}></div>
+  <p class="mt-2 text-xs text-ink-soft">
+    {t('핀을 누르면 그곳에서 열리는 행사가 나옵니다.')} {missing > 0 && t('위치를 찾지 못한 행사 {n}건은 아래 목록에만 있습니다.', { n: missing })}
+  </p>
+</section>
+
+<script>
+  import type { Spot } from './EventMap.astro';
+
+  const COLORS = { palace: '#9E3A2F', museum: '#2F5E9E', local: '#4B7A3C' };
+  const el = document.querySelector<HTMLElement>('#event-map')!;
+  const now = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  const line = (tag: string, text: string, style = '') => Object.assign(document.createElement(tag), { textContent: text, style });
+
+  function popup(spots: Spot[]) {
+    const box = document.createElement('div');
+    box.style.cssText = 'width:210px;max-height:220px;overflow-y:auto;line-height:1.45';
+    spots.forEach((s, i) => {
+      box.append(line('b', s.name, `display:block;font-size:14px;${i ? 'margin-top:14px;padding-top:10px;border-top:1px solid #ddd' : ''}`));
+      if (s.rough) box.append(line('div', el.dataset.rough!, 'font-size:11px;opacity:.75'));
+      for (const e of s.events) {
+        const a = Object.assign(line('a', e.title, 'display:block;margin-top:8px') as HTMLAnchorElement, { href: e.url, target: '_blank', rel: 'noopener nofollow', lang: 'ko' });
+        box.append(a, line('div', e.when, 'font-size:11px;opacity:.75'));
+      }
+    });
+    return box;
+  }
+
+  // 지도가 보일 때 불러온다
+  new IntersectionObserver(async ([entry], watch) => {
+    if (!entry!.isIntersecting) return;
+    watch.disconnect();
+    const mod = await import('leaflet');
+    const L = (mod.default ?? mod) as typeof mod;
+    const map = L.map(el, { scrollWheelZoom: false, zoomControl: false });
+    L.control.zoom({ position: 'bottomleft' }).addTo(map); // 위쪽에 두면 좁은 화면에서 안내 창을 가린다
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+    const spots = (JSON.parse(el.dataset.spots!) as Spot[])
+      .map((s) => ({ ...s, events: s.events.filter((e) => e.end >= now) }))
+      .filter((s) => s.events.length);
+    const points = spots.map((s) => [s.lat, s.lng] as [number, number]);
+    // 지금 확대 정도에서 겹쳐 보이는 핀은 안내 창에 함께 보여준다
+    const near = (s: Spot) => {
+      const at = map.latLngToLayerPoint([s.lat, s.lng]);
+      return [s, ...spots.filter((o) => o !== s && at.distanceTo(map.latLngToLayerPoint([o.lat, o.lng])) < 14)];
+    };
+    // 목록 앞쪽의 궁궐이 위에 보이도록 뒤에서부터 그린다
+    for (const s of spots.toReversed())
+      L.circleMarker([s.lat, s.lng], { radius: 8, weight: s.rough ? 3 : 2, color: s.rough ? COLORS[s.kind] : '#fff', fillColor: s.rough ? '#fff' : COLORS[s.kind], fillOpacity: 1 })
+        .bindPopup(() => popup(near(s)))
+        .addTo(map);
+    if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: 13 });
+    else map.setView([36.3, 127.8], 7);
+  }, { rootMargin: '200px' }).observe(el);
+</script>

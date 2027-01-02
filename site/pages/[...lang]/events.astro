@@ -2,10 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import events from '../../../content/events.json';
 import benefits from '../../../content/benefits.json';
+import venues from '../../../content/venues.json';
+import EventMap, { type Spot } from '../../components/EventMap.astro';
 import EventRow from '../../components/EventRow.astro';
 import { SITE } from '../../consts';
 import { i18n, langPaths } from '../../lib/i18n';
-import { SOURCES, today } from '../../../scripts/events.mjs';
+import { SOURCES, placeKey, today } from '../../../scripts/events.mjs';
 
 export const getStaticPaths = langPaths;
 const { lang, t, href, formatShort } = i18n(Astro.url);
@@ -16,6 +18,7 @@ export interface Item {
   place: string;
   region: string;
   city?: string;
+  area?: string;
   start: string;
   end: string;
   free?: boolean;
@@ -39,6 +42,25 @@ const palace = of('palace');
 const museum = of('museum');
 const local = of('local');
 const regions = [...Map.groupBy(local, (e) => e.region || '그 밖의 지역')].sort((a, b) => b[1].length - a[1].length);
+
+/** 지도에 찍을 곳. 자주 나오는 궁궐과 박물관은 venues.json, 나머지는 수집할 때 찾은 좌표를 쓴다 */
+const found = (events as { places?: Record<string, { at: number[] | null; rough?: boolean }> }).places ?? {};
+const spots = new Map<string, Spot>();
+let missing = 0;
+for (const [kind, items] of [['palace', palace], ['museum', museum], ['local', local]] as const)
+  for (const e of items) {
+    const fixed = (venues as Record<string, number[]>)[e.venue];
+    const place = fixed ? { at: fixed, rough: false } : found[placeKey(e)];
+    if (!place?.at) {
+      missing++;
+      continue;
+    }
+    const key = place.at.join();
+    const name = fixed ? t(e.venue) : place.rough ? e.city || e.area || '' : e.place;
+    const spot = spots.get(key) ?? { lat: place.at[0]!, lng: place.at[1]!, kind, name, rough: Boolean(place.rough), events: [] };
+    spot.events.push({ title: e.title, url: e.url, end: e.end, when: e.start === e.end ? day(e.start) : `${day(e.start)} ~ ${day(e.end)}` });
+    spots.set(key, spot);
+  }
 const checked = events.benefits as Record<string, { asOf: string | null; ok: boolean }>;
 const offers = benefits.filter((b) => checked[b.id]?.ok);
 
@@ -81,6 +103,8 @@ const sections = [
         {lang !== 'ko' && ` ${t('행사 이름과 장소는 공식 안내의 한국어 그대로 적습니다.')}`}
       </p>
     </header>
+
+    <EventMap spots={[...spots.values()]} missing={missing} />
 
     {
       offers.length > 0 && (

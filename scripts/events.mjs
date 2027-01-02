@@ -170,7 +170,7 @@ async function localHeritage() {
       if (!start || !end || end < start || Date.parse(end) - Date.parse(start) > 366 * DAY) continue;
       const url = v('subPath');
       const sido = Object.keys(SIDO).find((k) => v('sido').startsWith(k));
-      out.push({ title: v('subTitle'), venue: '', place: v('subDesc'), region: sido ? SIDO[sido] : '', city: v('gugun'), start, end, ...(v('subDesc_3').startsWith('무료') ? { free: true } : {}), url: /^https?:\/\/[^\s"<>]+$/.test(url) ? url : 'https://www.khs.go.kr/' });
+      out.push({ title: v('subTitle'), venue: '', place: v('subDesc'), region: sido ? SIDO[sido] : '', city: /[가-힣]/.test(v('gugun')) ? v('gugun') : '', area: v('sido'), start, end, ...(v('subDesc_3').startsWith('무료') ? { free: true } : {}), url: /^https?:\/\/[^\s"<>]+$/.test(url) ? url : 'https://www.khs.go.kr/' });
     }
   }
   return out;
@@ -192,6 +192,39 @@ const warn = (m) => console.log(process.env.GITHUB_ACTIONS ? `::warning title=�
 export function newer(a = {}, b = {}) {
   const out = { ...a };
   for (const [id, v] of Object.entries(b)) if ((v?.asOf ?? '') > (out[id]?.asOf ?? '')) out[id] = v;
+  return out;
+}
+
+export const placeKey = (e) => [e.area, e.city, e.place.split(/[,(/·]/)[0].trim()].filter(Boolean).join(' ');
+
+/** OpenStreetMap 에서 좌표를 찾는다. 규칙에 맞춰 1초에 한 번만 묻고, 찾은 것은 기억해 다시 묻지 않는다. */
+export async function locate(items, known) {
+  const VENUES = JSON.parse(await readFile(path.join(ROOT, 'content/venues.json'), 'utf8'));
+  const out = {};
+  let asked = 0;
+  const ask = async (q, fits) => {
+    if (asked++) await new Promise((r) => setTimeout(r, 1100));
+    const [hit] = JSON.parse(await get(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q, format: 'json', limit: '1', countrycodes: 'kr', 'accept-language': 'ko' })}`));
+    return hit && fits(hit) ? [Number(Number(hit.lat).toFixed(5)), Number(Number(hit.lon).toFixed(5))] : null;
+  };
+  for (const e of items) {
+    const key = placeKey(e);
+    if (!key || VENUES[e.venue] || key in out) continue;
+    if (known[key]) out[key] = known[key];
+    // shortcut: 하루에 40번까지만 묻는다. 행사가 몰리는 달에는 며칠에 걸쳐 채워진다.
+    else if (asked < 40) {
+      try {
+        const name = e.place.split(/[,(/·]/)[0].trim();
+        // 이름이 같은 다른 지역의 장소와 정류장·역은 받지 않는다
+        const at = name ? await ask([e.city, name].filter(Boolean).join(' '), (h) => h.display_name.includes(e.city || e.area || name) && !['bus_stop', 'station', 'stop', 'administrative', 'bicycle_rental'].includes(h.type)) : null;
+        const center = at || !e.area ? null : await ask([e.area, e.city].filter(Boolean).join(' '), (h) => h.display_name.includes(e.city || e.area));
+        out[key] = at ? { at } : center ? { at: center, rough: true } : { at: null };
+      } catch (err) {
+        warn(`행사 위치를 찾지 못함: ${key} (${err.message})`);
+        break;
+      }
+    }
+  }
   return out;
 }
 
@@ -236,8 +269,9 @@ async function main() {
   const fresh = SOURCES.filter((x) => !failed.has(x.id)).length;
   const sum = `일정 ${fresh}/${SOURCES.length}곳을 새로 읽음`;
   console.log(process.env.GITHUB_ACTIONS ? `::notice title=행사 일정::${sum}` : sum);
+  const places = await locate(Object.values(next.sources).flatMap((s) => s.items), { ...repo.places, ...live.places });
   const sorted = (o, ids) => Object.fromEntries(ids.map((i) => [i, o[i]]));
-  await writeFile(FILE, JSON.stringify({ sources: sorted(next.sources, SOURCES.map((s) => s.id)), benefits: sorted(next.benefits, benefits.map((b) => b.id)) }, null, 1) + '\n');
+  await writeFile(FILE, JSON.stringify({ sources: sorted(next.sources, SOURCES.map((s) => s.id)), benefits: sorted(next.benefits, benefits.map((b) => b.id)), places }, null, 1) + '\n');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();

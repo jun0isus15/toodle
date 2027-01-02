@@ -336,5 +336,9 @@
   "국립청주박물관": { "en": "Cheongju National Museum", "ja": "国立清州博物館", "de": "Nationalmuseum Cheongju" },
   "국립김해박물관": { "en": "Gimhae National Museum", "ja": "国立金海博物館", "de": "Nationalmuseum Gimhae" },
   "국립제주박물관": { "en": "Jeju National Museum", "ja": "国立済州博物館", "de": "Nationalmuseum Jeju" },
-  "국립익산박물관": { "en": "Iksan National Museum", "ja": "国立益山博物館", "de": "Nationalmuseum Iksan" }
+  "국립익산박물관": { "en": "Iksan National Museum", "ja": "国立益山博物館", "de": "Nationalmuseum Iksan" },
+  "행사 지도": {"en": "Event map", "ja": "イベント地図", "de": "Veranstaltungskarte"},
+  "대략 위치(시·군 중심)": {"en": "Approximate (center of the city or county)", "ja": "おおよその位置（市・郡の中心）", "de": "Ungefähre Lage (Zentrum der Stadt oder des Landkreises)"},
+  "핀을 누르면 그곳에서 열리는 행사가 나옵니다.": {"en": "Select a pin to see what is on there.", "ja": "ピンを押すと、そこで開かれる行事が表示されます。", "de": "Ein Klick auf einen Punkt zeigt die Veranstaltungen dort."},
+  "위치를 찾지 못한 행사 {n}건은 아래 목록에만 있습니다.": {"en": "Events without a known location, listed below only: {n}.", "ja": "位置が分からない行事{n}件は、下の一覧にのみ載せています。", "de": "Veranstaltungen ohne bekannten Ort, nur in der Liste unten: {n}."}
 }
