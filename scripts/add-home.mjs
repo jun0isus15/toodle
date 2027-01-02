@@ -66,5 +66,7 @@ for (const slug of translatedGames) {
   }
 }
 if (missing.size) console.warn(`⚠️ 번역이 없어 한국어로 남은 문장 ${missing.size}개 (content/translations.json, content/game-translations/):\n   ${[...missing].join('\n   ')}`);
+// 다음 수집이 실패했을 때 scripts/events.mjs 가 이 파일을 읽어 대신 쓴다
+await cp(path.join(ROOT, 'content/events.json'), path.join(ROOT, 'dist/history-blog/events.json'));
 await writeSeo(path.join(ROOT, 'dist'));
 console.log('메인 페이지를 dist/ 에 넣었습니다.');

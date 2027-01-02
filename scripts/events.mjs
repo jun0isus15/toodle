@@ -3,6 +3,7 @@
  * 매일 새벽 배포 작업이 빌드하기 전에 돌린다. 손으로는 `npm run events`.
  *
  * - 한 곳이 응답하지 않거나 화면이 바뀌어 읽지 못하면 그곳은 지난번 것을 그대로 두고, 확인한 날짜도 그대로 둔다.
+ *   GitHub 가 모은 일정은 저장소에 남지 않으므로, 공개된 사이트의 것(LIVE)과 저장소의 것 중 나중에 확인한 것을 쓴다.
  * - 혜택(content/benefits.json)은 공식 안내에 그 문구가 아직 있는지 확인한다. 문구가 사라졌으면 페이지에서 내린다.
  * - 담당자 연락처에는 개인 휴대전화가 섞여 있어 가져오지 않는다.
  */
@@ -12,6 +13,7 @@ import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const FILE = path.join(ROOT, 'content/events.json');
+const LIVE = process.env.EVENTS_LIVE ?? 'https://toodle.page/history-blog/events.json';
 const DAY = 86400000;
 export const today = (now = new Date()) => new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10);
 
@@ -186,8 +188,17 @@ export const SOURCES = [
 /** GitHub 에서 돌 때는 작업 화면 맨 위의 Annotations 에도 보인다 */
 const warn = (m) => console.log(process.env.GITHUB_ACTIONS ? `::warning title=행사 일정::${m}` : `⚠️ ${m}`);
 
+/** 두 자료를 항목마다 견줘 나중에 확인한 쪽을 고른다 */
+export function newer(a = {}, b = {}) {
+  const out = { ...a };
+  for (const [id, v] of Object.entries(b)) if ((v?.asOf ?? '') > (out[id]?.asOf ?? '')) out[id] = v;
+  return out;
+}
+
 async function main() {
-  const old = JSON.parse(await readFile(FILE, 'utf8').catch(() => '{"sources":{},"benefits":{}}'));
+  const repo = JSON.parse(await readFile(FILE, 'utf8').catch(() => '{}'));
+  const live = await get(LIVE).then(JSON.parse).catch((e) => (warn(`공개된 일정을 읽지 못해 저장소의 일정만 씁니다: ${e.message}`), {}));
+  const old = { sources: newer(repo.sources, live.sources), benefits: newer(repo.benefits, live.benefits) };
   const now = today();
   const next = { sources: {}, benefits: {} };
   const failed = new Set();
