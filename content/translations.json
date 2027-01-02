@@ -5,7 +5,7 @@
   "답사 지도": { "en": "Map", "ja": "地図" },
   "역사 여행 블로그": { "en": "History travel blog", "ja": "歴史旅ブログ" },
   "방문 통계 안내": { "en": "Visitor statistics (in Korean)", "ja": "アクセス統計について（韓国語）" },
-  "직접 다녀온 곳, 직접 만든 게임": { "en": "Real trips, homemade games", "ja": "実際に訪ねた場所と、手作りのゲーム" },
+  "한국의 역사 여행과 직접 만든 게임": {"en": "Korea history trips and homemade games", "ja": "韓国の歴史旅と手作りのゲーム"},
   "둘러보기": { "en": "Explore", "ja": "見てみる" },
   "걷고 보다": { "en": "Walk and See", "ja": "歩いて見る" },
   "국가유산 답사기와 박물관 전시 관람기": { "en": "A blog about Korean heritage sites and museums", "ja": "韓国の文化遺産と博物館を訪ねるブログ" },
