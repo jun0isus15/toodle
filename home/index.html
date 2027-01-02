@@ -29,7 +29,7 @@
     <main>
       <section class="hero" aria-label="한국의 야경과 명소">
         <div class="slides" tabindex="0" role="group" aria-label="사진 10장">
-          <figure><img src="/img/namsan.webp" width="1920" height="1280" alt="" style="object-position: 75% 50%" fetchpriority="high" /><figcaption>성수대교 너머 남산타워, 서울</figcaption></figure>
+          <figure><img src="/img/namsan.webp" width="1920" height="1280" alt="" style="object-position: 75% 50%" loading="lazy" /><figcaption>성수대교 너머 남산타워, 서울</figcaption></figure>
           <figure><img src="/img/hangang.webp" width="1920" height="1279" alt="" style="object-position: 84% 50%" loading="lazy" /><figcaption>한강 건너에서 본 여의도와 당산철교, 서울</figcaption></figure>
           <figure><img src="/img/bulguksa.webp" width="1920" height="1080" alt="" loading="lazy" /><figcaption>불국사, 경주</figcaption></figure>
           <figure><img src="/img/wolji.webp" width="1920" height="1280" alt="" style="object-position: 50% 10%" loading="lazy" /><figcaption>동궁과 월지, 경주</figcaption></figure>
@@ -40,9 +40,14 @@
           <figure><img src="/img/cheomseongdae.webp" width="1920" height="1280" alt="" style="object-position: 48% 0%" loading="lazy" /><figcaption>첨성대, 경주</figcaption></figure>
           <figure><img src="/img/gwangan.webp" width="1920" height="1177" alt="" style="object-position: 30% 50%" loading="lazy" /><figcaption>광안대교와 부산 도심</figcaption></figure>
         </div>
+        <!-- 들어올 때마다 순서를 섞는다. 첫 사진이 바뀌어 보이지 않게 화면을 그리기 전에 바로 한다 -->
+        <script>
+          const order = [...document.querySelectorAll('.slides figure')].map((f) => [Math.random(), f]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+          document.querySelector('.slides').append(...order);
+          Object.assign(order[0].querySelector('img'), { fetchPriority: 'high', loading: 'eager' });
+        </script>
         <div class="title">
-          <h1>toodle.page</h1>
-          <p>한국의 역사 여행과 직접 만든 게임</p>
+          <h1>한국의 역사 여행과 직접 만든 게임</h1>
           <p class="go"><a class="btn red" href="/history-blog/">역사 여행 블로그</a><a class="btn light" href="/history-blog/map/">답사 지도</a></p>
           <p class="turn" hidden>
             <button type="button" data-go="-1" aria-label="이전 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
