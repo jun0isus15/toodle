@@ -38,7 +38,7 @@ const REQUIRED = [
   'privacy/index.html',
   'analytics.js',
   'lang.js',
-  ...['en', 'ja'].flatMap((l) => ['index.html', 'games/index.html', 'karl/index.html'].map((f) => `${l}/${f}`)),
+  ...['en', 'ja', 'de'].flatMap((l) => ['', 'karl/', 'games/', 'games/voyage-marble/', 'games/watercraft/', 'games/pixeldraw/'].map((f) => `${l}/${f}index.html`)),
   ...['index.html', 'voyage-marble/index.html', 'watercraft/index.html', 'pixeldraw/index.html', 'pixeldraw/arts.json'].map((f) => `games/${f}`),
   ...['index.html', 'map/index.html', 'heritage/index.html', 'about/index.html', 'rss.xml'].map((f) => `history-blog/${f}`),
 ];

@@ -491,6 +491,11 @@
 
   </main>
 
+  <footer class="px-4 pb-6 text-center text-xs font-semibold text-slate-500">
+    <a href="/games/" class="inline-block p-2">← 게임 목록</a>
+    <div class="p-1"><!-- 언어 고르기 --></div>
+  </footer>
+
   <!-- 폭죽(Confetti) 캔버스 오버레이 -->
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
 
@@ -2223,7 +2228,7 @@
       }
 
       const link = document.createElement('a');
-      link.download = `${art.title.replace(/[^a-zA-Z0-9가-힣_-]/g, '_')}.png`;
+      link.download = `${art.title.replace(/[^\p{L}\p{N}_-]/gu, '_')}.png`;
       link.href = offscreen.toDataURL('image/png');
       link.click();
       showToast('PNG 이미지가 다운로드되었습니다!');

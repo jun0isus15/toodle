@@ -38,7 +38,8 @@
   function count(event, from) {
     if (sent.has(event)) return;
     sent.add(event);
-    const body = JSON.stringify({ event, path: location.pathname, from });
+    const path = location.pathname.replace(/^\/(en|ja|de)(?=\/)/, ''); // 어느 언어로 해도 같은 게임으로 센다
+    const body = JSON.stringify({ event, path, from });
     // 내 컴퓨터에서 확인할 때는 실제 통계에 섞이지 않게 보여 주기만 한다
     if (location.hostname !== 'toodle.page') return console.log('[방문 집계]', body);
     navigator.sendBeacon('https://count.toodle.page/', body);

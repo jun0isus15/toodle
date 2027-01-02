@@ -2,7 +2,7 @@
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { cardsFor, problemsIn } from './games.mjs';
-import { addressOf, LANGS, PAGES, pageIn } from './languages.mjs';
+import { addressOf, gamePage, gameText, LANGS, PAGES, pageIn } from './languages.mjs';
 import { DIR, collect } from './pixel-arts.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -26,14 +26,34 @@ const arts = collect(await Promise.all(names.map(async (name) => ({ name, text: 
 await writeFile(path.join(ROOT, 'dist/games/pixeldraw/arts.json'), JSON.stringify(arts));
 
 const words = JSON.parse(await readFile(path.join(ROOT, 'content/translations.json'), 'utf8'));
+const BOOKS = path.join(ROOT, 'content/game-translations');
+const translatedGames = (await readdir(BOOKS)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+const translated = [...PAGES, ...translatedGames.map((slug) => `/games/${slug}/`)];
 const missing = new Set();
+const dist = (page, lang) => path.join(ROOT, 'dist', addressOf(page, lang));
+
 for (const page of PAGES) {
-  const korean = await readFile(path.join(ROOT, 'dist', page, 'index.html'), 'utf8');
+  const korean = await readFile(path.join(dist(page, 'ko'), 'index.html'), 'utf8');
   for (const lang of LANGS) {
-    const dir = path.join(ROOT, 'dist', addressOf(page, lang));
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, 'index.html'), pageIn(lang, page, korean, words, missing));
+    await mkdir(dist(page, lang), { recursive: true });
+    await writeFile(path.join(dist(page, lang), 'index.html'), pageIn(lang, page, korean, words, translated, missing));
   }
 }
-if (missing.size) console.warn(`⚠️ 번역이 없어 한국어로 남은 문장 ${missing.size}개 (content/translations.json):\n   ${[...missing].join('\n   ')}`);
+
+for (const slug of translatedGames) {
+  const page = `/games/${slug}/`;
+  const book = JSON.parse(await readFile(path.join(BOOKS, `${slug}.json`), 'utf8'));
+  for (const lang of LANGS.toReversed()) { // 한국어판은 다른 언어판의 바탕이라 마지막에 손댄다
+    const dir = dist(page, lang);
+    if (lang !== 'ko') {
+      await cp(dist(page, 'ko'), dir, { recursive: true });
+      for (const file of (await readdir(dir)).filter((f) => /\.(html|js)$/.test(f))) {
+        await writeFile(path.join(dir, file), gameText(lang, await readFile(path.join(dir, file), 'utf8'), book.words, missing));
+      }
+    }
+    const index = path.join(dir, 'index.html');
+    await writeFile(index, gamePage(lang, page, await readFile(index, 'utf8'), book.css?.[lang]));
+  }
+}
+if (missing.size) console.warn(`⚠️ 번역이 없어 한국어로 남은 문장 ${missing.size}개 (content/translations.json, content/game-translations/):\n   ${[...missing].join('\n   ')}`);
 console.log('메인 페이지를 dist/ 에 넣었습니다.');
