@@ -183,10 +183,14 @@ export const SOURCES = [
   { id: 'khs', kind: 'local', name: '국가유산청 행사 정보', page: 'https://www.khs.go.kr/', read: localHeritage },
 ];
 
+/** GitHub 에서 돌 때는 작업 화면 맨 위의 Annotations 에도 보인다 */
+const warn = (m) => console.log(process.env.GITHUB_ACTIONS ? `::warning title=행사 일정::${m}` : `⚠️ ${m}`);
+
 async function main() {
   const old = JSON.parse(await readFile(FILE, 'utf8').catch(() => '{"sources":{},"benefits":{}}'));
   const now = today();
   const next = { sources: {}, benefits: {} };
+  const failed = new Set();
   await Promise.all(
     SOURCES.map(async ({ id, name, read }) => {
       try {
@@ -199,8 +203,9 @@ async function main() {
         next.sources[id] = { asOf: now, items };
         console.log(`✅ ${name}: ${items.length}건`);
       } catch (e) {
+        failed.add(id);
         next.sources[id] = old.sources[id] ?? { asOf: null, items: [] };
-        console.warn(`⚠️ ${name}을(를) 읽지 못해 ${next.sources[id].asOf ?? '빈'} 자료를 그대로 둡니다: ${e.cause?.code ?? e.message}`);
+        warn(`${name}을(를) 읽지 못해 ${next.sources[id].asOf ?? '빈'} 자료를 그대로 둡니다: ${e.cause?.code ?? e.message}`);
       }
     }),
   );
@@ -210,13 +215,16 @@ async function main() {
       try {
         const ok = text((await get(url)).replace(/<(script|style)[\s\S]*?<\/\1>/g, '')).includes(phrase);
         next.benefits[id] = { asOf: now, ok };
-        console.log(ok ? `✅ 혜택 확인: ${id}` : `⚠️ 혜택 문구가 공식 안내에서 사라져 페이지에서 내립니다: ${id}`);
+        ok ? console.log(`✅ 혜택 확인: ${id}`) : warn(`혜택 문구가 공식 안내에서 사라져 페이지에서 내립니다: ${id}`);
       } catch (e) {
         next.benefits[id] = old.benefits[id] ?? { asOf: null, ok: false };
-        console.warn(`⚠️ 혜택을 다시 확인하지 못함: ${id} (${e.cause?.code ?? e.message})`);
+        warn(`혜택을 다시 확인하지 못함: ${id} (${e.cause?.code ?? e.message})`);
       }
     }),
   );
+  const fresh = SOURCES.filter((x) => !failed.has(x.id)).length;
+  const sum = `일정 ${fresh}/${SOURCES.length}곳을 새로 읽음`;
+  console.log(process.env.GITHUB_ACTIONS ? `::notice title=행사 일정::${sum}` : sum);
   const sorted = (o, ids) => Object.fromEntries(ids.map((i) => [i, o[i]]));
   await writeFile(FILE, JSON.stringify({ sources: sorted(next.sources, SOURCES.map((s) => s.id)), benefits: sorted(next.benefits, benefits.map((b) => b.id)) }, null, 1) + '\n');
 }
