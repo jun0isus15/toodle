@@ -3,7 +3,7 @@ import { problemsIn } from '../../../scripts/games.mjs';
 import { pixelArts } from './pixel-arts.js';
 
 const SITE = 'https://toodle.page';
-const WRITER = 'https://writer.toodle.page';
+const WRITER = '/edit';
 const main = document.querySelector('main');
 const notice = document.querySelector('#notice');
 
@@ -84,7 +84,7 @@ pages.home = async () => {
         h('dt', {}, '사이트 반영'), h('dd', {}, DEPLOY[deploy.state]),
         h('p', {}, deploy.at ? `${when(deploy.at)}, ` : '', deploy.title ?? '', deploy.state === 'failed' ? h('a', { href: deploy.url, target: '_blank', rel: 'noopener' }, ' 이유 보기') : null))),
     h('section', {},
-      h('div', { className: 'head' }, h('h2', {}, '최근 글'), h('a', { className: 'btn red', href: WRITER, target: '_blank', rel: 'noopener' }, '새 글 쓰기')),
+      h('div', { className: 'head' }, h('h2', {}, '최근 글'), h('a', { className: 'btn red', href: WRITER }, '새 글 쓰기')),
       h('ul', { className: 'rows' }, posts.slice(0, 5).map(postRow))),
     h('section', {},
       h('div', { className: 'head' }, h('h2', {}, '게임'), h('a', { className: 'btn', href: '#games' }, '게임 관리')),
@@ -99,7 +99,7 @@ pages.home = async () => {
 const postRow = (p) => h('li', {},
   h('div', { className: 'what' }, h('b', {}, p.title), h('span', {}, [p.kind, p.category, p.date].filter(Boolean).join(' · '))),
   h('span', { className: p.draft ? 'tag' : 'tag live' }, p.draft ? '초고' : '공개'),
-  h('a', { className: 'btn', href: `${WRITER}/?post=${encodeURIComponent(p.slug)}`, target: '_blank', rel: 'noopener', 'aria-label': `${p.title} 편집` }, '편집'),
+  h('a', { className: 'btn', href: `${WRITER}?post=${encodeURIComponent(p.slug)}`, 'aria-label': `${p.title} 편집` }, '편집'),
   !p.draft && location.hash === '#posts' && h('button', { className: 'btn', 'aria-label': `${p.title} 내리기`, onclick: run(() => unpublish(p)) }, '내리기'));
 
 async function unpublish(p) {
@@ -124,7 +124,7 @@ pages.posts = async () => {
   };
   draw();
   return [
-    h('div', { className: 'head' }, h('h1', {}, '글'), h('a', { className: 'btn red', href: WRITER, target: '_blank', rel: 'noopener' }, '새 글 쓰기')),
+    h('div', { className: 'head' }, h('h1', {}, '글'), h('a', { className: 'btn red', href: WRITER }, '새 글 쓰기')),
     h('div', { className: 'tools' }, find, pick),
     list,
   ];

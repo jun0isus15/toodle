@@ -356,7 +356,12 @@ async function handle(request, env, routes, folder) {
 
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
   if (/^\/(images|img)\//.test(url.pathname)) return servePhoto(ctx);
-  return env.ASSETS.fetch(new Request(new URL(folder + url.pathname, url), request));
+  const file = (p) => env.ASSETS.fetch(new Request(new URL(p, url), request));
+  if (!folder) return file(url.pathname);
+  // 관리 화면의 /edit 은 build/ 바로 아래의 편집기다. 편집기 파일(/assets/…)도 거기서 찾는다.
+  if (url.pathname === '/edit') return file('/');
+  const res = await file(folder + url.pathname);
+  return res.status === 404 ? file(url.pathname) : res;
 }
 
 /** folder 는 build/ 안에서 그 화면의 파일이 있는 곳. */

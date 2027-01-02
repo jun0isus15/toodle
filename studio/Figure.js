@@ -28,7 +28,8 @@ export const Figure = Node.create({
     return [
       {
         tag: 'figure',
-        contentElement: 'figcaption',
+        // 설명 없이 사진만 있는 figure 도 연다. null 을 돌려주면 편집기 전체가 멈춘다.
+        contentElement: (el) => el.querySelector('figcaption') ?? el.ownerDocument.createElement('figcaption'),
         getAttrs: (el) => {
           const img = el.querySelector('img');
           if (!img) return false;

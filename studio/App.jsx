@@ -360,6 +360,7 @@ export default function App() {
             <>
               <p><strong>초고</strong>로 저장하면 나만 볼 수 있습니다.</p>
               <p><strong>공개</strong>로 저장하면 몇 분 안에 사이트에 올라갑니다.</p>
+              {location.pathname === '/edit' && <p><a href="/#posts">← 관리 화면</a></p>}
               <p><a href="/cdn-cgi/access/logout">로그아웃</a></p>
             </>
           ) : (

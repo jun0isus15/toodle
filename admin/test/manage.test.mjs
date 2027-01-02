@@ -28,8 +28,17 @@ test('로그인하지 않거나 남의 표로는 들어올 수 없다', async ()
   assert.equal(gh.writes, 0);
 });
 
-test('편집기의 저장·삭제 길은 열려 있지 않다', async () => {
-  for (const p of ['/api/save', '/api/delete', '/api/upload', '/api/restore']) assert.equal((await post(p, {})).status, 404, p);
+test('/edit 에서 편집기가 열리고 초고를 저장한다', async () => {
+  const page = await (await fetch(`${admin.url}/edit?post=x`, { headers: head })).text();
+  assert.doesNotMatch(page, /toodle 관리/);
+  const files = [...page.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)];
+  assert.ok(files.length);
+  for (const [, file] of files) assert.equal((await fetch(admin.url + file, { headers: head })).status, 200, file);
+  assert.equal((await fetch(`${admin.url}/edit`)).status, 403);
+  const saved = await post('/api/save', { slug: 'from-admin', frontmatter: { title: '시험', draft: true }, html: '<p>글</p>' });
+  assert.ok(saved.ok, saved.error);
+  assert.equal((await get('/api/post?slug=from-admin')).body, '<p>글</p>');
+  assert.equal(gh.writes, 0);
 });
 
 test('화면과 게임 사진이 열린다', async () => {
