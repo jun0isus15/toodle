@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import MapView from '../../components/MapView.tsx';
+import { getPosts } from '../../lib/posts';
+import { i18n, langPaths, mapWords } from '../../lib/i18n';
+import { localPins } from '../../lib/pins';
+
+export const getStaticPaths = langPaths;
+const { lang, t, href } = i18n(Astro.url);
+
+const posts = await getPosts();
+const pins = await localPins(posts, Astro.url);
+const regions = new Set(pins.map((p) => p.region));
+---
+
+<Base
+  title={t('답사 지도')}
+  description={t('지금까지 다녀온 {n}곳을 지도에 표시했습니다. 종목·시대·지역·접근 수단으로 걸러 볼 수 있습니다.', { n: pins.length })}
+  wide
+>
+  <header class="mb-6">
+    <h1 class="font-serif text-2xl font-extrabold">{t('답사 지도')}</h1>
+    <p class="mt-2 text-ink-soft text-sm">
+      {t('{n}곳 · {m}개 시·도. 종목·시대·지역과 접근 수단으로 걸러 볼 수 있습니다.', { n: pins.length, m: regions.size })}
+    </p>
+  </header>
+
+  <MapView pins={pins} words={mapWords(lang)} postBase={href('/posts/')} height={560} client:visible />
+
+  <p class="mt-4 text-xs text-ink-faint">
+    {t('핀을 누르면 그 자리에서 본 유산과 유물이 나옵니다. 핀 색은 붉은색이 국가유산, 파란색이 박물관·전시, 회색이 종료된 전시입니다.')}
+  </p>
+</Base>

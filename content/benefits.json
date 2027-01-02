@@ -1,0 +1,8 @@
+[
+  { "id": "wednesday", "title": "매주 수요일 궁궐·종묘·조선왕릉 무료", "text": "「문화가 있는 날」에는 일반 관람이 무료입니다. 경복궁과 창덕궁 후원은 제외됩니다.", "phrase": "매주 수요일 \"문화가 있는 날\" (경복궁 및 창덕궁 후원 제외)", "url": "https://royal.khs.go.kr/ROYAL/contents/R703000000.do", "source": "국가유산청 궁능유적본부" },
+  { "id": "hanbok", "title": "한복을 입으면 궁궐 무료", "text": "한복을 입은 사람은 궁궐·종묘·조선왕릉에 무료로 들어갑니다. 인정되는 옷차림은 공식 안내를 확인하세요.", "phrase": "한복을 착용한 자", "url": "https://royal.khs.go.kr/ROYAL/contents/R703000000.do", "source": "국가유산청 궁능유적본부" },
+  { "id": "age", "title": "나이에 따른 궁궐 무료", "text": "내국인은 만 24세 이하와 만 65세 이상, 외국인은 만 18세 이하와 만 65세 이상이 무료입니다. 신분증을 가져가세요. 창덕궁 후원은 기준이 다릅니다.", "phrase": "만 24세 이하 및 만 65세 이상 내국인(신분증 지참) 만 18세 이하 및 만 65세 이상 외국인", "url": "https://royal.khs.go.kr/ROYAL/contents/R703000000.do", "source": "국가유산청 궁능유적본부" },
+  { "id": "nmk-free", "title": "국립중앙박물관 상설전시관 무료", "text": "상설전시관과 무료 특별전시는 관람료가 없습니다. 유료 특별전시는 표를 사야 합니다.", "phrase": "무료 상설전시관, 어린이박물관, 무료 특별전시 해당", "url": "https://www.museum.go.kr/MUSEUM/contents/M0101000000.do", "source": "국립중앙박물관" },
+  { "id": "nmk-late", "title": "국립중앙박물관 수·토요일 밤 9시까지", "text": "수요일과 토요일에는 21:00까지 엽니다. 입장은 20:30까지입니다.", "phrase": "수, 토요일 : 9:30 – 21:00 (입장 마감: 20:30)", "url": "https://www.museum.go.kr/MUSEUM/contents/M0101000000.do", "source": "국립중앙박물관" },
+  { "id": "gogung-free", "title": "국립고궁박물관 무료", "text": "경복궁 옆 국립고궁박물관은 별도의 안내가 있기 전까지 무료입니다.", "phrase": "별도의 안내가 있기 전까지 무료관람을 실시합니다", "url": "https://www.gogung.go.kr/gogung/main/contents.do?menuNo=800011", "source": "국립고궁박물관" }
+]

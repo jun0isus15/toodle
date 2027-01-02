@@ -1,11 +1,13 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { formatShort, type Post } from '../lib/posts';
+import type { Post } from '../lib/posts';
+import { i18n } from '../lib/i18n';
 
 interface Props {
   post: Post;
 }
 const { post } = Astro.props;
+const { lang, t, formatShort } = i18n(Astro.url);
 const d = post.data;
 const a = d.access;
 
@@ -25,20 +27,20 @@ const isExhibition = d.kind === '전시';
 
 const period = (e: (typeof ex)[number]) =>
   e.permanent
-    ? '상설전'
+    ? t('상설전')
     : e.start && e.end
-      ? `특별전 · ${formatShort(e.start)} – ${formatShort(e.end)}`
-      : '특별전';
+      ? `${t('특별전')} · ${formatShort(e.start)} – ${formatShort(e.end)}`
+      : t('특별전');
 
 const exHeadline = ex.length
-  ? [period(ex[0]), ex.length > 1 ? `전시 ${ex.length}개` : null].filter(Boolean).join(' · ')
+  ? [period(ex[0]), ex.length > 1 ? t('전시 {n}개', { n: ex.length }) : null].filter(Boolean).join(' · ')
   : undefined;
 
 const headline = isExhibition
-  ? [exHeadline, heritage.length ? `유물 ${heritage.length}점` : null].filter(Boolean).join(' · ') ||
+  ? [exHeadline, heritage.length ? t('유물 {n}점', { n: heritage.length }) : null].filter(Boolean).join(' · ') ||
     undefined
   : heritage.length
-    ? [heritage[0].type, heritage.length > 1 ? `유산 ${heritage.length}곳` : null]
+    ? [heritage[0].type && t(heritage[0].type), heritage.length > 1 ? t('유산 {n}곳', { n: heritage.length }) : null]
         .filter(Boolean)
         .join(' · ')
     : exHeadline;
@@ -51,32 +53,34 @@ const listed = isExhibition ? heritage : heritage.length > 1 ? heritage : [];
  * 전시 이름이 있으면 그걸 앞세운다 — 독자가 찾는 건 '무슨 전시'이지 건물 이름이 아니다.
  * 박물관이 둘 이상이면 '외 n곳'으로 줄인다.
  */
-const museums = [...new Set(ex.map((e) => e.museum))];
-const museumLabel = museums.length > 1 ? `${museums[0]} 외 ${museums.length - 1}곳` : museums[0];
+const museums = [...new Set(ex.map((e) => t(e.museum)))];
+const museumLabel = museums.length > 1 ? t('{name} 외 {n}곳', { name: museums[0]!, n: museums.length - 1 }) : museums[0];
 // 이름 붙은 전시가 하나라도 있으면 그게 머리글이다 (대개 특별전)
 const named = ex.find((e) => e.name);
 const exLabel = named
   ? ex.length > 1
-    ? `${named.name} 외 ${ex.length - 1}개`
-    : named.name
+    ? t('{name} 외 {n}개', { name: t(named.name!), n: ex.length - 1 })
+    : t(named.name!)
   : museumLabel;
+
+const firstHeritage = heritage[0] && t(heritage[0].name.trim());
 
 // 촬영 규정은 전시마다 다를 수 있다. 같은 문구는 한 번만 보여준다.
 const photoRules = [...new Set(ex.map((e) => e.photo).filter(Boolean))].join(' · ');
 
 const rows = [
-  a?.fee && { icon: 'fa6-solid:won-sign', label: '입장료', value: a.fee },
-  a?.hours && { icon: 'fa6-solid:clock', label: '운영시간', value: a.hours },
-  a?.closed && { icon: 'fa6-solid:calendar-xmark', label: '휴관', value: a.closed },
-  a?.reservation && { icon: 'fa6-solid:ticket', label: '예약', value: '예약 필요' },
-  photoRules && { icon: 'fa6-solid:camera', label: '촬영', value: photoRules },
+  a?.fee && { icon: 'fa6-solid:won-sign', label: '입장료', value: t(a.fee) },
+  a?.hours && { icon: 'fa6-solid:clock', label: '운영시간', value: t(a.hours) },
+  a?.closed && { icon: 'fa6-solid:calendar-xmark', label: '휴관', value: t(a.closed) },
+  a?.reservation && { icon: 'fa6-solid:ticket', label: '예약', value: t('예약 필요') },
+  photoRules && { icon: 'fa6-solid:camera', label: '촬영', value: t(photoRules) },
 ].filter(Boolean) as { icon: string; label: string; value: string }[];
 ---
 
 <aside class="my-8 border border-rule rounded bg-paper-raised shadow-[var(--shadow)] overflow-hidden not-prose">
   <div class="px-4 py-3 border-b border-rule flex items-baseline justify-between gap-3 flex-wrap">
     <p class="font-serif font-bold text-ink">
-      {isExhibition ? (exLabel ?? heritage[0]?.name) : (heritage[0]?.name ?? exLabel)}
+      {isExhibition ? (exLabel ?? firstHeritage) : (firstHeritage ?? exLabel)}
     </p>
     {headline && <p class="text-xs text-ink-soft">{headline}</p>}
   </div>
@@ -88,16 +92,16 @@ const rows = [
         <div class="flex gap-3 px-4 py-2.5">
           <dt class="flex items-center gap-2 text-ink-soft shrink-0 w-24">
             <Icon name="fa6-solid:building-columns" class="w-3.5 h-3.5 text-accent" />
-            본 전시
+            {t('본 전시')}
           </dt>
           <dd class="flex-1">
             <ul class="space-y-1">
               {ex.map((e) => (
                 <li>
-                  {e.name ?? e.museum}
+                  {t(e.name ?? e.museum)}
                   <span class="text-xs text-ink-soft">
                     {' · '}
-                    {[e.name ? e.museum : null, period(e)].filter(Boolean).join(' · ')}
+                    {[e.name ? t(e.museum) : null, period(e)].filter(Boolean).join(' · ')}
                   </span>
                 </li>
               ))}
@@ -113,17 +117,18 @@ const rows = [
         <div class="flex gap-3 px-4 py-2.5">
           <dt class="flex items-center gap-2 text-ink-soft shrink-0 w-24">
             <Icon name="fa6-solid:landmark" class="w-3.5 h-3.5 text-accent" />
-            {isExhibition ? '전시 유물' : '본 유산'}
+            {t(isExhibition ? '전시 유물' : '본 유산')}
           </dt>
           <dd class="flex-1">
             <ul class="space-y-1">
               {listed.map((h) => (
                 <li>
-                  {h.name}
+                  {t(h.name.trim())}
+                  {lang !== 'ko' && <span class="text-xs text-ink-faint" lang="ko"> {h.name.trim()}</span>}
                   {(h.type || h.era || h.unesco) && (
                     <span class="text-xs text-ink-soft">
                       {' · '}
-                      {[h.type, h.era, h.unesco ? '유네스코' : null].filter(Boolean).join(' · ')}
+                      {[h.type, h.era, h.unesco && '유네스코'].filter((x) => typeof x === 'string').map((x) => t(x)).join(' · ')}
                     </span>
                   )}
                 </li>
@@ -139,7 +144,7 @@ const rows = [
         <div class="flex gap-3 px-4 py-2.5">
           <dt class="flex items-center gap-2 text-ink-soft shrink-0 w-24">
             <Icon name={r.icon} class="w-3.5 h-3.5 text-accent" />
-            {r.label}
+            {t(r.label)}
           </dt>
           <dd class="flex-1">{r.value}</dd>
         </div>
@@ -152,17 +157,17 @@ const rows = [
         <div class="flex gap-3 px-4 py-2.5">
           <dt class="flex items-center gap-2 text-ink-soft shrink-0 w-24">
             <Icon name="fa6-solid:train-subway" class="w-3.5 h-3.5 text-accent" />
-            지하철
+            {t('지하철')}
           </dt>
           <dd class="flex-1">
             {a.primary === 'transit' && (
               <span class="text-[11px] font-bold text-accent border border-accent rounded px-1.5 py-0.5 mr-1.5 align-middle">
-                권장
+                {t('권장')}
               </span>
             )}
-            {a.transit.nearest}
-            {a.transit.walk != null && <span class="text-ink-soft"> · 도보 {a.transit.walk}분</span>}
-            {a.transit.note && <p class="text-xs text-ink-soft mt-1">{a.transit.note}</p>}
+            {a.transit.nearest && t(a.transit.nearest)}
+            {a.transit.walk != null && <span class="text-ink-soft"> · {t('도보 {n}분', { n: a.transit.walk })}</span>}
+            {a.transit.note && <p class="text-xs text-ink-soft mt-1">{t(a.transit.note)}</p>}
           </dd>
         </div>
       )
@@ -173,17 +178,17 @@ const rows = [
         <div class="flex gap-3 px-4 py-2.5">
           <dt class="flex items-center gap-2 text-ink-soft shrink-0 w-24">
             <Icon name="fa6-solid:car" class="w-3.5 h-3.5 text-accent" />
-            주차
+            {t('주차')}
           </dt>
           <dd class="flex-1">
             {a.primary === 'car' && (
               <span class="text-[11px] font-bold text-accent border border-accent rounded px-1.5 py-0.5 mr-1.5 align-middle">
-                권장
+                {t('권장')}
               </span>
             )}
-            {a.car.lots.length > 0 ? a.car.lots.join(', ') : '주차 가능'}
-            {a.car.fee && <span class="text-ink-soft"> · {a.car.fee}</span>}
-            {a.car.note && <p class="text-xs text-ink-soft mt-1">{a.car.note}</p>}
+            {a.car.lots.length > 0 ? a.car.lots.map((x) => t(x)).join(', ') : t('주차 가능')}
+            {a.car.fee && <span class="text-ink-soft"> · {t(a.car.fee)}</span>}
+            {a.car.note && <p class="text-xs text-ink-soft mt-1">{t(a.car.note)}</p>}
           </dd>
         </div>
       )
@@ -194,9 +199,9 @@ const rows = [
         <div class="flex gap-3 px-4 py-2.5">
           <dt class="flex items-center gap-2 text-ink-soft shrink-0 w-24">
             <Icon name="fa6-solid:location-dot" class="w-3.5 h-3.5 text-accent" />
-            주소
+            {t('주소')}
           </dt>
-          <dd class="flex-1">{d.location.address}</dd>
+          <dd class="flex-1">{t(d.location.address)}{lang !== 'ko' && <span class="block text-xs text-ink-soft" lang="ko">{d.location.address}</span>}</dd>
         </div>
       )
     }
@@ -207,7 +212,7 @@ const rows = [
     a?.asOf && (
       <p class="px-4 py-2 bg-accent-soft/50 text-xs text-ink-soft border-t border-rule flex items-center gap-1.5">
         <Icon name="fa6-solid:circle-info" class="w-3 h-3" />
-        입장료·운영시간은 {formatShort(a.asOf)} 기준입니다. 방문 전 확인을 권합니다.
+        {t('입장료·운영시간은 {date} 기준입니다. 방문 전 확인을 권합니다.', { date: formatShort(a.asOf) })}
       </p>
     )
   }

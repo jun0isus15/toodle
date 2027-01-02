@@ -9,9 +9,14 @@ interface Props {
   /** 글 상세의 지도. 거르는 칸 없이 그 글의 핀만 보여준다. */
   single?: boolean;
   height?: number;
+  /** 한국어 낱말 → 지금 언어 */
+  words: Record<string, string>;
+  /** 글 주소의 앞부분 */
+  postBase: string;
 }
 
 type FilterKey = 'kind' | 'heritageType' | 'era' | 'region' | 'access';
+type Say = (korean: string, vars?: Record<string, string | number>) => string;
 type L = typeof LeafletTypes;
 
 const ACCENT = '#9E3A2F';
@@ -33,11 +38,11 @@ function markerFor(L: L, pin: MapPin) {
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-function popupHtml(pin: MapPin) {
-  const meta = ([pin.museum, pin.region].filter(Boolean) as string[]).map(escapeHtml).join(' · ');
+function popupHtml(pin: MapPin, t: Say, postBase: string) {
+  const meta = ([pin.museum, pin.region && t(pin.region)].filter(Boolean) as string[]).map(escapeHtml).join(' · ');
   const items = pin.items
     .map((i) => {
-      const tag = [i.type !== '기타' && i.type, i.era !== '기타' && i.era].filter(Boolean).join(' · ');
+      const tag = [i.type && i.type !== '기타' && t(i.type), i.era && i.era !== '기타' && t(i.era)].filter(Boolean).join(' · ');
       return `<li style="margin:0 0 3px;padding:0;list-style:none"><b>${escapeHtml(i.name)}</b>${
         tag ? ` <span style="font-size:11px;opacity:.7">${escapeHtml(tag)}</span>` : ''
       }</li>`;
@@ -46,16 +51,17 @@ function popupHtml(pin: MapPin) {
   const img = pin.cover
     ? `<img src="${escapeHtml(withBase(pin.cover))}" alt="" style="width:100%;height:92px;object-fit:cover;border-radius:3px;margin-bottom:6px" loading="lazy">`
     : '';
-  const ended = pin.ended ? '<span style="color:#9a938c">· 종료된 전시</span>' : '';
+  const ended = pin.ended ? `<span style="color:#9a938c">· ${escapeHtml(t('종료된 전시'))}</span>` : '';
   return `<div style="width:190px;line-height:1.5">
     ${img}
     ${items ? `<ul style="margin:0 0 6px;padding:0;max-height:150px;overflow-y:auto">${items}</ul>` : ''}
-    <a href="${withBase(`/posts/${encodeURIComponent(pin.slug)}/`)}" style="text-decoration:none;display:block">${escapeHtml(pin.title)}</a>
+    <a href="${postBase}${encodeURIComponent(pin.slug)}/" style="text-decoration:none;display:block">${escapeHtml(pin.title)}</a>
     <div style="font-size:11px;opacity:.7;margin-top:3px">${meta} ${ended}</div>
   </div>`;
 }
 
-export default function MapView({ pins, single = false, height = 420 }: Props) {
+export default function MapView({ pins, single = false, height = 420, words, postBase }: Props) {
+  const t: Say = (korean, vars = {}) => (words[korean] ?? korean).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletTypes.Map | null>(null);
   const layer = useRef<LeafletTypes.LayerGroup | null>(null);
@@ -146,7 +152,7 @@ export default function MapView({ pins, single = false, height = 420 }: Props) {
       return;
     }
 
-    for (const pin of shown) markerFor(L, pin).bindPopup(popupHtml(pin)).addTo(lg);
+    for (const pin of shown) markerFor(L, pin).bindPopup(popupHtml(pin, t, postBase)).addTo(lg);
 
     if (single && shown.length === 1) {
       m.setView([shown[0]!.lat, shown[0]!.lng], 15);
@@ -165,15 +171,15 @@ export default function MapView({ pins, single = false, height = 420 }: Props) {
     opts.length > 1 ? (
       <select
         key={key}
-        aria-label={`${label} 필터`}
+        aria-label={t('{name} 필터', { name: t(label) })}
         value={filters[key]}
         onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
         className="border border-rule rounded bg-paper-raised text-ink px-2 py-1 text-xs"
       >
-        <option value="">{label} 전체</option>
+        <option value="">{t('{name} 전체', { name: t(label) })}</option>
         {opts.map((o) => (
           <option key={o} value={o}>
-            {o}
+            {t(o)}
           </option>
         ))}
       </select>
@@ -188,22 +194,22 @@ export default function MapView({ pins, single = false, height = 420 }: Props) {
           {select('era', '시대', options.era)}
           {select('region', '지역', options.region)}
           <select
-            aria-label="접근 수단 필터"
+            aria-label={t('{name} 필터', { name: t('접근') })}
             value={filters.access}
             onChange={(e) => setFilters((f) => ({ ...f, access: e.target.value }))}
             className="border border-rule rounded bg-paper-raised text-ink px-2 py-1 text-xs"
           >
-            <option value="">접근 전체</option>
-            <option value="transit">지하철로 갈 수 있는 곳</option>
-            <option value="car">주차 가능한 곳</option>
+            <option value="">{t('{name} 전체', { name: t('접근') })}</option>
+            <option value="transit">{t('지하철로 갈 수 있는 곳')}</option>
+            <option value="car">{t('주차 가능한 곳')}</option>
           </select>
           {active && (
             <button type="button" onClick={reset} className="text-xs text-accent underline underline-offset-2 px-1">
-              초기화
+              {t('초기화')}
             </button>
           )}
           <span className="text-xs text-ink-faint ml-auto">
-            {shown.length}곳 / 전체 {pins.length}곳
+            {t('{n}곳 / 전체 {m}곳', { n: shown.length, m: pins.length })}
           </span>
         </div>
       )}
@@ -213,12 +219,12 @@ export default function MapView({ pins, single = false, height = 420 }: Props) {
         style={{ height }}
         className="w-full rounded border border-rule bg-paper-raised z-0"
         role="application"
-        aria-label="답사한 곳 지도"
+        aria-label={t('답사한 곳 지도')}
       />
 
       {!single && (
         <p className="mt-2 text-xs text-ink-faint">
-          스크롤 확대는 페이지 스크롤과 겹쳐 꺼 두었습니다. +/− 버튼이나 두 손가락으로 확대하세요.
+          {t('스크롤 확대는 페이지 스크롤과 겹쳐 꺼 두었습니다. +/− 버튼이나 두 손가락으로 확대하세요.')}
         </p>
       )}
     </div>

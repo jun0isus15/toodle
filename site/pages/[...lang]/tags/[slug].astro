@@ -1,0 +1,25 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { sharedTags } from '../../../lib/posts';
+import { tagSlug } from '../../../consts';
+import { i18n, langPaths } from '../../../lib/i18n';
+
+export async function getStaticPaths() {
+  const tags = await sharedTags();
+  return langPaths().flatMap(({ params }) => tags.map((x) => ({ params: { ...params, slug: tagSlug(x.tag) }, props: x })));
+}
+
+const { t } = i18n(Astro.url);
+const { tag, posts } = Astro.props;
+const about = `${t('태그가 「{tag}」인 글 모음', { tag: t(tag) })} · ${t('{n}편', { n: posts.length })}`;
+---
+
+<Base title={t(tag)} description={`${about}. ${t('전국의 국가유산과 박물관 전시를 찾아다닌 기록')}`}>
+  <header class="mb-8 pb-6 border-b border-rule">
+    <h1 class="font-serif text-2xl font-extrabold">#{t(tag)}</h1>
+    <p class="mt-2 text-ink-soft text-sm">{about}</p>
+  </header>
+
+  {posts.map((p) => <PostCard post={p} />)}
+</Base>

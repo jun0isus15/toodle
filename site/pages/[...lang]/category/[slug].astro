@@ -1,0 +1,29 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../../../layouts/Base.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { getPostsByCategory } from '../../../lib/posts';
+import { CATEGORIES } from '../../../consts';
+import { i18n, langPaths } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return langPaths().flatMap(({ params }) => CATEGORIES.map((c) => ({ params: { ...params, slug: c.slug }, props: { category: c } })));
+}
+
+const { t } = i18n(Astro.url);
+const { category } = Astro.props;
+const posts = await getPostsByCategory(category.name);
+---
+
+<Base title={t(category.name)} description={`${t(category.description)} — ${t('{n}편', { n: posts.length })}`}>
+  <header class="mb-8 pb-6 border-b border-rule">
+    <h1 class="font-serif text-2xl font-extrabold flex items-center gap-2.5">
+      <Icon name={category.icon} class="w-5 h-5 text-accent" />
+      {t(category.name)}
+    </h1>
+    <p class="mt-2 text-ink-soft text-sm">{t(category.description)} · {t('{n}편', { n: posts.length })}</p>
+  </header>
+
+  {posts.map((p) => <PostCard post={p} />)}
+  {posts.length === 0 && <p class="text-ink-soft">{t('아직 이 분류에 글이 없습니다.')}</p>}
+</Base>

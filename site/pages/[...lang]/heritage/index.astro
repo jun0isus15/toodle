@@ -1,10 +1,14 @@
 ---
 import { Icon } from 'astro-icon/components';
-import Base from '../../layouts/Base.astro';
-import { getPosts, type Post } from '../../lib/posts';
-import { withBase } from '../../consts';
+import Base from '../../../layouts/Base.astro';
+import { getPosts, type Post } from '../../../lib/posts';
+import { headOf, i18n, langPaths } from '../../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+const { lang, t, href } = i18n(Astro.url);
 
 const posts = await getPosts();
+const titles = new Map(await Promise.all(posts.map(async (p) => [p.id, (await headOf(p, lang)).title] as const)));
 
 /** 색인 한 줄. 글이 아니라 유산·유물 하나가 한 줄이고, 누르면 그것을 본 글로 간다. */
 type Item = { name: string; type?: string; era?: string; region?: string; museum?: string; post: Post };
@@ -46,11 +50,11 @@ const sections = [
 ].filter((s) => s.groups.length > 0);
 ---
 
-<Base title="국가유산 색인" description="종목·시대·지역·박물관별로 정리한 국가유산·유물 색인입니다." wide>
+<Base title={t('국가유산 색인')} description={t('종목·시대·지역·박물관별로 정리한 국가유산·유물 색인입니다.')} wide>
   <header class="mb-8">
-    <h1 class="font-serif text-2xl font-extrabold">국가유산 색인</h1>
+    <h1 class="font-serif text-2xl font-extrabold">{t('국가유산 색인')}</h1>
     <p class="mt-2 text-ink-soft text-sm">
-      종목·시대·지역·박물관별로 묶었습니다. 이름을 누르면 그 유산을 본 글로 갑니다. 2024년 개편된 국가유산 체계를 따릅니다.
+      {t('종목·시대·지역·박물관별로 묶었습니다. 이름을 누르면 그 유산을 본 글로 갑니다. 2024년 개편된 국가유산 체계를 따릅니다.')}
     </p>
   </header>
 
@@ -60,27 +64,27 @@ const sections = [
         <section>
           <h2 class="font-serif text-lg font-bold mb-4 flex items-center gap-2 pb-2 border-b border-rule">
             <Icon name={s.icon} class="w-4 h-4 text-accent" />
-            {s.title}
+            {t(s.title)}
           </h2>
           <div class="space-y-5">
             {s.groups.map(([name, items]) => (
               <div>
                 <h3 class="text-sm font-bold text-ink-soft flex items-baseline gap-2">
-                  {name}
+                  {t(name)}
                   <span class="text-xs text-ink-faint font-normal">{items.length}</span>
                 </h3>
                 <ul class="mt-1.5 space-y-1">
                   {items.map((i) => (
                     <li class="text-sm">
                       <a
-                        href={withBase(`/posts/${i.post.id}/`)}
-                        title={i.post.data.title}
+                        href={href(`/posts/${i.post.id}/`)}
+                        title={titles.get(i.post.id)}
                         class="hover:text-accent transition-colors"
                       >
-                        {i.name}
+                        {t(i.name)}
                       </a>
                       {i.type && i.type !== '기타' && i.type !== name && (
-                        <span class="ml-1 text-xs text-ink-faint">{i.type}</span>
+                        <span class="ml-1 text-xs text-ink-faint">{t(i.type)}</span>
                       )}
                     </li>
                   ))}
@@ -93,5 +97,5 @@ const sections = [
     }
   </div>
 
-  {items.length === 0 && <p class="text-ink-soft">아직 기록한 유산이 없습니다.</p>}
+  {items.length === 0 && <p class="text-ink-soft">{t('아직 기록한 유산이 없습니다.')}</p>}
 </Base>

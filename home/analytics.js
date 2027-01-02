@@ -34,11 +34,11 @@
   // 추적 거부를 켠 방문자와 자동 프로그램은 세지 않는다
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || navigator.webdriver) return;
 
+  const path = location.pathname.replace(/^\/(en|ja|de)(?=\/)/, ''); // 어느 언어로 봐도 같은 게임과 글로 센다
   const sent = new Set();
   function count(event, from) {
     if (sent.has(event)) return;
     sent.add(event);
-    const path = location.pathname.replace(/^\/(en|ja|de)(?=\/)/, ''); // 어느 언어로 해도 같은 게임으로 센다
     const body = JSON.stringify({ event, path, from });
     // 내 컴퓨터에서 확인할 때는 실제 통계에 섞이지 않게 보여 주기만 한다
     if (location.hostname !== 'toodle.page') return console.log('[방문 집계]', body);
@@ -52,7 +52,7 @@
   if (arrived && !inside) count('visit', new URLSearchParams(location.search).get('utm_source') || from);
 
   const game = tag.dataset.game;
-  const article = location.pathname.startsWith('/history-blog/posts/') && document.querySelector('article');
+  const article = path.startsWith('/history-blog/posts/') && document.querySelector('article');
   if (!game && !article) return;
   count('open');
 

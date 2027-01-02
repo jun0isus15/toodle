@@ -40,7 +40,10 @@ const REQUIRED = [
   'lang.js',
   ...['en', 'ja', 'de'].flatMap((l) => ['', 'karl/', 'games/', 'games/voyage-marble/', 'games/watercraft/', 'games/pixeldraw/'].map((f) => `${l}/${f}index.html`)),
   ...['index.html', 'voyage-marble/index.html', 'watercraft/index.html', 'pixeldraw/index.html', 'pixeldraw/arts.json'].map((f) => `games/${f}`),
-  ...['index.html', 'map/index.html', 'heritage/index.html', 'about/index.html', 'rss.xml'].map((f) => `history-blog/${f}`),
+  'sitemap.xml',
+  'llms.txt',
+  ...['en', 'ja', 'de'].flatMap((l) => ['', 'map/', 'heritage/', 'about/', 'events/'].map((f) => `${l}/history-blog/${f}index.html`)),
+  ...['index.html', 'events/index.html', 'sitemap-index.xml', 'map/index.html', 'heritage/index.html', 'about/index.html', 'rss.xml'].map((f) => `history-blog/${f}`),
 ];
 
 async function walk(dir) {

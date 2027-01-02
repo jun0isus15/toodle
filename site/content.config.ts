@@ -120,4 +120,15 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+/** 글의 번역. 주소와 사진, 유산 정보는 한국어 글의 것을 그대로 쓴다. */
+const translations = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './content/post-translations' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    /** 번역할 때의 한국어 본문 표시. 본문이 바뀌면 빌드할 때 알려준다. */
+    source: z.string(),
+  }),
+});
+
+export const collections = { posts, translations };

@@ -1,0 +1,295 @@
+{
+ "sources": {
+  "royal": {
+   "asOf": "2027-01-02",
+   "items": [
+    {
+     "title": "대한제국 황실 만찬, AI로 차리다",
+     "venue": "덕수궁",
+     "place": "덕수궁 돈덕전",
+     "region": "",
+     "start": "2026-11-03",
+     "end": "2027-03-28",
+     "url": "https://royal.khs.go.kr/ROYAL/contents/R201000000.do"
+    }
+   ]
+  },
+  "kh": {
+   "asOf": "2027-01-02",
+   "items": []
+  },
+  "nmk": {
+   "asOf": "2027-01-02",
+   "items": [
+    {
+     "title": "분청사기·백자실 주제전시 <사계절 푸른 대나무, 도자기에 담다>",
+     "venue": "국립중앙박물관",
+     "place": "상설전시실 3층 조각·공예관 분청사기·백자실",
+     "region": "서울",
+     "start": "2026-06-23",
+     "end": "2027-01-31",
+     "url": "https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?schM=view&menuId=current&exhiSpThemId=3588283"
+    },
+    {
+     "title": "천년의 봉인을 열다-돈황 불교 사경 소장품 특별공개",
+     "venue": "국립중앙박물관",
+     "place": "상설전시관 3층 세계문화관 중앙아시아실",
+     "region": "서울",
+     "start": "2026-10-23",
+     "end": "2027-01-24",
+     "url": "https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?schM=view&menuId=current&exhiSpThemId=3832496"
+    },
+    {
+     "title": "아름다움을 나누는 마음-새로 맞이한 기증유물전 3",
+     "venue": "국립중앙박물관",
+     "place": "기증 4실(상설전시관 2층 205호)",
+     "region": "서울",
+     "start": "2026-11-23",
+     "end": "2027-03-28",
+     "url": "https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?schM=view&menuId=current&exhiSpThemId=3901448"
+    },
+    {
+     "title": "모던 아트의 탄생 - 스위스 쿤스트하우스 취리히 소장품 특별전",
+     "venue": "국립중앙박물관",
+     "place": "특별전시실 1",
+     "region": "서울",
+     "start": "2026-11-27",
+     "end": "2027-04-18",
+     "url": "https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?schM=view&menuId=current&exhiSpThemId=3763678"
+    },
+    {
+     "title": "아는 사람만 아는 문인화가, 이인상",
+     "venue": "국립중앙박물관",
+     "place": "서화1실(202-1호) 일부",
+     "region": "서울",
+     "start": "2026-11-27",
+     "end": "2027-03-14",
+     "url": "https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?schM=view&menuId=current&exhiSpThemId=3888807"
+    },
+    {
+     "title": "마리 앙투아네트 스타일",
+     "venue": "국립중앙박물관",
+     "place": "특별전시실2",
+     "region": "서울",
+     "start": "2026-12-18",
+     "end": "2027-03-31",
+     "url": "https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?schM=view&menuId=current&exhiSpThemId=3763677"
+    }
+   ]
+  },
+  "gogung": {
+   "asOf": "2027-01-02",
+   "items": [
+    {
+     "title": "만국박람회, 세계 앞에 선 조선과 대한제국",
+     "venue": "국립고궁박물관",
+     "place": "2층 기획전시실",
+     "region": "서울",
+     "start": "2026-12-05",
+     "end": "2027-02-21",
+     "url": "https://www.gogung.go.kr/gogung/bbs/BMSR00002/view.do?boardId=7041&menuNo=800040"
+    }
+   ]
+  },
+  "local-museums": {
+   "asOf": "2027-01-02",
+   "items": [
+    {
+     "title": "강원의 삶과 이상향",
+     "venue": "국립춘천박물관",
+     "place": "",
+     "region": "강원",
+     "start": "2025-11-11",
+     "end": "2028-12-31",
+     "url": "https://chuncheon.museum.go.kr/prog/spclExht/kor/sub02_03/view.do?pageIndex=1&spclExhtId=SPCLEXHT_00000000416"
+    },
+    {
+     "title": "강원의 불교미술, 깨달음을 찾는 길",
+     "venue": "국립춘천박물관",
+     "place": "",
+     "region": "강원",
+     "start": "2025-11-25",
+     "end": "2028-12-31",
+     "url": "https://chuncheon.museum.go.kr/prog/spclExht/kor/sub02_03/view.do?pageIndex=1&spclExhtId=SPCLEXHT_00000000403"
+    },
+    {
+     "title": "안녕, 마한! 우리 마을 이야기",
+     "venue": "국립나주박물관",
+     "place": "어린이박물관",
+     "region": "전남",
+     "start": "2026-03-27",
+     "end": "2029-12-31",
+     "url": "http://naju.museum.go.kr/prog/spclexht/A/kor/sub02_02_01/view.do?spclExhtId=SPCLEXHT_00000000045"
+    },
+    {
+     "title": "찰나의 영원, 제주를 담다 - 고 김영갑 작가 기증 사진전",
+     "venue": "국립제주박물관",
+     "place": "기획전시실 및 브랜드실",
+     "region": "제주",
+     "start": "2026-06-16",
+     "end": "2027-03-01",
+     "url": "https://jeju.museum.go.kr/_prog/special_exhibit/index.php?site_dvs_cd=kr&menu_dvs_cd=020201&gubun=1&mode=V&mng_no=283"
+    },
+    {
+     "title": "창원 현동 사람들 이야기 : 가야, 바다, 무덤",
+     "venue": "국립김해박물관",
+     "place": "기획전시실",
+     "region": "경남",
+     "start": "2026-09-18",
+     "end": "2027-02-14",
+     "url": "https://gimhae.museum.go.kr/kr/html/sub02/020201.html?mode=V&mng_no=183"
+    },
+    {
+     "title": "두암 김용두 기증 30년 기념 특별전 '나의 인생 박물관'",
+     "venue": "국립진주박물관",
+     "place": "기획전시실",
+     "region": "경남",
+     "start": "2026-09-22",
+     "end": "2027-02-28",
+     "url": "https://jinju.museum.go.kr/kor/html/sub02/0202.html?mode=V&mng_no=155"
+    },
+    {
+     "title": "한국의 영산, 계룡산",
+     "venue": "국립공주박물관",
+     "place": "기획전시실",
+     "region": "충남",
+     "start": "2026-09-22",
+     "end": "2027-03-01",
+     "url": "https://gongju.museum.go.kr/prog/speclDspy/kor/sub02_02_01/view.do?dspyNo=97"
+    },
+    {
+     "title": "1,500년의 동행-무령왕비 목관 내 부장품",
+     "venue": "국립공주박물관",
+     "place": "웅진백제실",
+     "region": "충남",
+     "start": "2026-10-27",
+     "end": "2027-02-21",
+     "url": "https://gongju.museum.go.kr/prog/speclDspy/kor/sub02_02_01/view.do?dspyNo=98"
+    },
+    {
+     "title": "특별전 <마한, 낯선 것을 만나다: 영산강 유역 마한의 성장과 수입 문물>",
+     "venue": "국립나주박물관",
+     "place": "기획전시실",
+     "region": "전남",
+     "start": "2026-10-30",
+     "end": "2027-02-21",
+     "url": "http://naju.museum.go.kr/prog/spclexht/B/kor/sub02_02_01/view.do?spclExhtId=SPCLEXHT_00000000047"
+    },
+    {
+     "title": "보존과학자가 들려주는 고대 나무 이야기",
+     "venue": "국립대구박물관",
+     "place": "기획전시실",
+     "region": "대구",
+     "start": "2026-11-03",
+     "end": "2027-10-04",
+     "url": "https://daegu.museum.go.kr/prog/speclDspy/01/kor/sub03_02_01/view.do?mngNo=149"
+    },
+    {
+     "title": "명명백백 제석사 백제왕실 사찰을 밝히다",
+     "venue": "국립익산박물관",
+     "place": "기획전시실",
+     "region": "전북",
+     "start": "2026-11-10",
+     "end": "2027-02-09",
+     "url": "https://iksan.museum.go.kr/kor/html/sub02/0202.html?mode=VD&d_mng_no=187"
+    },
+    {
+     "title": "달구벌達句伐, 이어진 터전, 펼쳐진 세계",
+     "venue": "국립대구박물관",
+     "place": "기획전시실",
+     "region": "대구",
+     "start": "2026-11-24",
+     "end": "2027-03-07",
+     "url": "https://daegu.museum.go.kr/prog/speclDspy/02/kor/sub03_02_01/view.do?mngNo=148"
+    },
+    {
+     "title": "두 충무공 이야기",
+     "venue": "국립진주박물관",
+     "place": "테마전시실 (상설전시실 2층)",
+     "region": "경남",
+     "start": "2026-12-08",
+     "end": "2027-02-21",
+     "url": "https://jinju.museum.go.kr/kor/html/sub02/0202.html?mode=V&mng_no=157"
+    },
+    {
+     "title": "백성을 위한 기록",
+     "venue": "국립전주박물관",
+     "place": "상설전시관 2층 전주와 조선왕실실",
+     "region": "전북",
+     "start": "2026-12-15",
+     "end": "2027-03-16",
+     "url": "https://jeonju.museum.go.kr/special.es?mid=a10201010000&seq=1714&act=view"
+    },
+    {
+     "title": "우암 송시열의 마지막 당부 直 곧음",
+     "venue": "국립청주박물관",
+     "place": "특별전시실(청명관)",
+     "region": "충북",
+     "start": "2026-12-23",
+     "end": "2027-03-14",
+     "url": "https://cheongju.museum.go.kr/www/speclExbiView.do?key=453&exbiNo=159"
+    },
+    {
+     "title": "상설전시실 재개관",
+     "venue": "국립부여박물관",
+     "place": "상설전시실",
+     "region": "충남",
+     "start": "2027-01-26",
+     "end": "2027-12-31",
+     "url": "https://buyeo.museum.go.kr/speclExhibit/view.do?speclExhibitMngSn=2604070001&key=2301110005"
+    },
+    {
+     "title": "강원의 고대",
+     "venue": "국립춘천박물관",
+     "place": "상설전시실 1 '강원의 고대'",
+     "region": "강원",
+     "start": "2027-02-02",
+     "end": "2028-12-31",
+     "url": "https://chuncheon.museum.go.kr/prog/spclExht/kor/sub02_03/view.do?spclExhtId=SPCLEXHT_00000000418"
+    }
+   ]
+  },
+  "khs": {
+   "asOf": "2027-01-02",
+   "items": [
+    {
+     "title": "“ 불복장 유물” 특별전",
+     "venue": "",
+     "place": "월정사성보박물관 기획전시실",
+     "region": "강원",
+     "city": "평창군",
+     "start": "2026-10-01",
+     "end": "2027-03-31",
+     "free": true,
+     "url": "https://www.khs.go.kr/"
+    }
+   ]
+  }
+ },
+ "benefits": {
+  "wednesday": {
+   "asOf": "2027-01-02",
+   "ok": true
+  },
+  "hanbok": {
+   "asOf": "2027-01-02",
+   "ok": true
+  },
+  "age": {
+   "asOf": "2027-01-02",
+   "ok": true
+  },
+  "nmk-free": {
+   "asOf": "2027-01-02",
+   "ok": true
+  },
+  "nmk-late": {
+   "asOf": "2027-01-02",
+   "ok": true
+  },
+  "gogung-free": {
+   "asOf": "2027-01-02",
+   "ok": true
+  }
+ }
+}

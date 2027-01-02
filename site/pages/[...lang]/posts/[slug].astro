@@ -1,0 +1,247 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import Base from '../../../layouts/Base.astro';
+import InfoBox from '../../../components/InfoBox.astro';
+import ExhibitionBadge from '../../../components/ExhibitionBadge.astro';
+import MapView from '../../../components/MapView.tsx';
+import Comments from '../../../components/Comments.tsx';
+import Likes from '../../../components/Likes.tsx';
+import { sharedTags, sortForListing, type Post } from '../../../lib/posts';
+import { SITE, categoryByName, htmlWithBase, tagSlug, withBase } from '../../../consts';
+import { headOf, i18n, langPaths, mapWords, translationOf } from '../../../lib/i18n';
+import { localPins } from '../../../lib/pins';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
+  return langPaths().flatMap(({ params }) => posts.map((post) => ({ params: { ...params, slug: post.id }, props: { post } })));
+}
+
+const { post } = Astro.props as { post: Post };
+const { lang, t, href, formatDate } = i18n(Astro.url);
+const d = post.data;
+const translation = await translationOf(post, lang);
+const koreanOnly = lang !== 'ko' && !translation;
+const { title, description } = await headOf(post, lang);
+const { headings } = await render(translation ?? post);
+/** 설명이 비어 있는 사진에는 사진 아래 글을 넣는다 */
+function withAlt(html: string) {
+  return html.replace(/<figure[\s\S]*?<\/figure>/g, (fig) => {
+    const caption = fig.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/)?.[1]?.replace(/<[^>]+>/g, '').replace(/"/g, '&quot;').trim();
+    return caption ? fig.replace(' alt=""', () => ` alt="${caption}"`) : fig;
+  });
+}
+
+/** 본문의 사진·링크 주소에 base 를 붙인 HTML */
+const body = withAlt(htmlWithBase((translation ?? post).rendered?.html ?? ''));
+const cat = categoryByName(d.category);
+const pins = await localPins([post], Astro.url);
+
+// 같은 카테고리 → 같은 지역 순으로 관련 글을 채운다.
+const all = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
+const others = all.filter((p) => p.id !== post.id);
+const related = sortForListing([
+  ...others.filter((p) => p.data.category === d.category),
+  ...others.filter((p) => p.data.location?.region.do === d.location?.region.do),
+]).filter((p, i, xs) => xs.findIndex((x) => x.id === p.id) === i).slice(0, 3);
+const heads = new Map(await Promise.all(related.map(async (p) => [p.id, await headOf(p, lang)] as const)));
+const linked = new Set((await sharedTags()).map((x) => x.tag));
+const tags = d.tags.map((x) => t(x));
+const full = (path: string) => new URL(path, SITE.url).href;
+/** 검색 결과와 공유에 쓸 사진. 대표 사진이 없으면 본문의 첫 사진 */
+const photo = d.cover ?? post.body?.match(/<img[^>]* src="(\/images\/[^"]+)"/)?.[1];
+const both = (korean: string) => ({ name: t(korean), ...(lang === 'ko' ? {} : { alternateName: korean }) });
+
+const toc = headings.filter((h) => h.depth === 2);
+
+const here = full(href(`/posts/${post.id}/`));
+const museums = [...new Set(d.exhibition?.map((e) => e.museum))];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${here}#post`,
+      headline: title,
+      description,
+      url: here,
+      mainEntityOfPage: here,
+      datePublished: d.date.toISOString(),
+      dateModified: (d.updated ?? d.date).toISOString(),
+      author: { '@type': 'Person', name: SITE.author },
+      publisher: { '@type': 'Organization', name: 'toodle.page', url: SITE.url },
+      isPartOf: { '@type': 'Blog', name: t(SITE.title), url: full(href('/')) },
+      inLanguage: koreanOnly ? 'ko' : lang,
+      keywords: tags.join(', '),
+      ...(photo ? { image: full(withBase(photo)) } : {}),
+      ...(museums.length ? { about: museums.map((m) => ({ '@type': 'Museum', ...both(m) })) } : {}),
+      ...(d.heritage?.length ? { mentions: d.heritage.map((h) => ({ '@type': h.coords ? 'Place' : 'Thing', ...both(h.name.trim()), ...(h.coords ? { geo: { '@type': 'GeoCoordinates', latitude: h.coords[0], longitude: h.coords[1] } } : {}) })) } : {}),
+      ...(d.location?.coords
+        ? {
+            contentLocation: {
+              '@type': 'Place',
+              ...both(museums[0] ?? d.location.region.city ?? d.location.region.do),
+              ...(d.location.address ? { address: { '@type': 'PostalAddress', addressCountry: 'KR', streetAddress: t(d.location.address) } } : {}),
+              geo: { '@type': 'GeoCoordinates', latitude: d.location.coords[0], longitude: d.location.coords[1] },
+            },
+          }
+        : {}),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { name: t(SITE.title), item: full(href('/')) },
+        ...(cat ? [{ name: t(cat.name), item: full(href(`/category/${cat.slug}/`)) }] : []),
+        { name: title, item: here },
+      ].map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })),
+    },
+  ],
+};
+/** 댓글·좋아요를 내보낼지. 받아줄 서버가 있을 때만 켠다. */
+const social = import.meta.env.DEV || Boolean(import.meta.env.PUBLIC_COMMENTS_API);
+
+---
+
+<Base
+  title={title}
+  description={description}
+  image={photo}
+  koreanOnly={koreanOnly}
+  tags={tags}
+  ogType="article"
+  publishedAt={d.date}
+  updatedAt={d.updated}
+  jsonLd={jsonLd}
+>
+  <nav class="text-xs text-ink-soft mb-5 flex items-center gap-1.5" aria-label={t('위치')}>
+    <a href={href('/')} class="hover:text-accent">{t('홈')}</a>
+    <Icon name="fa6-solid:chevron-right" class="w-2 h-2" />
+    {cat && <a href={href(`/category/${cat.slug}/`)} class="hover:text-accent">{t(cat.name)}</a>}
+  </nav>
+
+  <article>
+    <header>
+      <div class="flex items-center gap-2 flex-wrap text-xs text-ink-soft mb-3">
+        {
+          cat && (
+            <span class="flex items-center gap-1 text-accent font-bold">
+              <Icon name={cat.icon} class="w-3 h-3" />
+              {t(cat.name)}
+            </span>
+          )
+        }
+        <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+        {d.updated && <span class="text-ink-faint">· {t('{date} 수정', { date: formatDate(d.updated) })}</span>}
+        <ExhibitionBadge post={post} />
+      </div>
+
+      <h1 class="font-serif text-[1.75rem] sm:text-4xl font-extrabold leading-tight tracking-tight">
+        {title}
+      </h1>
+
+      {description && <p class="mt-3 text-lg text-ink-soft leading-relaxed">{description}</p>}
+    </header>
+
+    {koreanOnly && <p class="my-6 border border-rule rounded bg-paper-raised px-4 py-3 text-sm">{t('이 글은 아직 한국어로만 있습니다.')}</p>}
+
+    {
+      d.cover && (
+        <img
+          src={withBase(d.cover)}
+          alt={d.coverAlt ?? ''}
+          class="mt-7 w-full rounded border border-rule bg-paper-raised"
+          width="1600"
+          height="900"
+          style="aspect-ratio:16/9;object-fit:cover"
+        />
+      )
+    }
+
+    {/* 종료된 전시는 본문 전에 분명히 알린다 */}
+    <ExhibitionBadge post={post} variant="notice" />
+
+    {/* frontmatter 에서 자동 생성 — 글 쓸 때 본문에 다시 적지 않는다 */}
+    <InfoBox post={post} />
+
+    {
+      toc.length > 2 && (
+        <nav class="not-prose my-8 border-l-2 border-rule pl-4" aria-label={t('목차')}>
+          <p class="text-xs font-bold text-ink-soft mb-2">{t('목차')}</p>
+          <ol class="text-sm space-y-1">
+            {toc.map((h) => (
+              <li>
+                <a href={`#${h.slug}`} class="text-ink-soft hover:text-accent">
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <div class="prose-dapsa mt-8" lang={koreanOnly ? 'ko' : undefined}>
+      <Fragment set:html={body} />
+    </div>
+
+    {
+      d.tags.length > 0 && (
+        <ul class="mt-10 flex gap-2 flex-wrap">
+          {d.tags.map((tag) => (
+            <li class="text-xs text-ink-soft border border-rule rounded-full px-2.5 py-1">
+              {linked.has(tag) ? <a href={href(`/tags/${tagSlug(tag)}/`)} rel="tag" class="no-underline hover:text-accent">#{t(tag)}</a> : `#${t(tag)}`}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </article>
+
+  {
+    pins.length > 0 && (
+      <section class="mt-14">
+        <h2 class="font-serif text-lg font-bold mb-3 flex items-center gap-2">
+          <Icon name="fa6-solid:location-dot" class="w-4 h-4 text-accent" />
+          {t('위치')}
+        </h2>
+        <MapView pins={pins} words={mapWords(lang)} postBase={href('/posts/')} single height={280} client:visible />
+      </section>
+    )
+  }
+
+  {
+    /*
+     * 댓글과 좋아요는 글을 받아줄 서버가 있어야 돕니다.
+     * 개발 중에는 127.0.0.1:4323 이 그 일을 하고,
+     * 배포한 사이트에서는 PUBLIC_COMMENTS_API 에 주소를 넣어야 켜집니다.
+     * 지금처럼 비어 있으면 망가진 단추를 보여주느니 아예 내보내지 않습니다.
+     */
+    social && (
+      <>
+        <Likes slug={post.id} client:visible />
+        <Comments slug={post.id} client:visible />
+      </>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="mt-14 pt-8 border-t border-rule">
+        <h2 class="font-serif text-lg font-bold mb-4">{t('함께 볼 글')}</h2>
+        <ul class="space-y-3">
+          {related.map((p) => (
+            <li>
+              <a href={href(`/posts/${p.id}/`)} class="group flex gap-3 items-baseline no-underline">
+                <Icon name="fa6-solid:angle-right" class="w-2.5 h-2.5 text-accent shrink-0 translate-y-1" />
+                <span>
+                  <span class="group-hover:text-accent transition-colors">{heads.get(p.id)?.title}</span>
+                  <ExhibitionBadge post={p} />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>

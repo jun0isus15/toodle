@@ -1,0 +1,140 @@
+---
+import Base from '../../layouts/Base.astro';
+import events from '../../../content/events.json';
+import benefits from '../../../content/benefits.json';
+import EventRow from '../../components/EventRow.astro';
+import { SITE } from '../../consts';
+import { i18n, langPaths } from '../../lib/i18n';
+import { SOURCES, today } from '../../../scripts/events.mjs';
+
+export const getStaticPaths = langPaths;
+const { lang, t, href, formatShort } = i18n(Astro.url);
+
+export interface Item {
+  title: string;
+  venue: string;
+  place: string;
+  region: string;
+  city?: string;
+  start: string;
+  end: string;
+  free?: boolean;
+  url: string;
+}
+
+const now = today();
+const day = (s: string) => formatShort(new Date(`${s}T12:00:00+09:00`));
+const started = (e: Item) => e.start <= now;
+/** 진행 중인 것을 끝나는 날이 가까운 순서로, 그다음에 시작할 것 */
+const order = (a: Item, b: Item) => Number(started(b)) - Number(started(a)) || (started(a) ? a.end.localeCompare(b.end) : a.start.localeCompare(b.start));
+const saved = events.sources as unknown as Record<string, { asOf: string | null; items: Item[] }>;
+const of = (kind: string) => {
+  const seen = new Set<string>();
+  return SOURCES.filter((s) => s.kind === kind)
+    .flatMap((s) => saved[s.id]?.items ?? [])
+    .filter((e) => e.end >= now && !seen.has(e.title) && seen.add(e.title))
+    .sort(order);
+};
+const palace = of('palace');
+const museum = of('museum');
+const local = of('local');
+const regions = [...Map.groupBy(local, (e) => e.region || '그 밖의 지역')].sort((a, b) => b[1].length - a[1].length);
+const checked = events.benefits as Record<string, { asOf: string | null; ok: boolean }>;
+const offers = benefits.filter((b) => checked[b.id]?.ok);
+
+const url = new URL(href('/events/'), SITE.url).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: t('한국 역사 여행 행사 일정'),
+  url,
+  itemListElement: [...palace, ...museum].map((e, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': museum.includes(e) ? 'ExhibitionEvent' : 'Event',
+      name: e.title,
+      startDate: e.start,
+      endDate: e.end,
+      eventStatus: 'https://schema.org/EventScheduled',
+      location: {
+        '@type': 'Place',
+        name: t(e.venue) || e.place,
+        address: { '@type': 'PostalAddress', addressCountry: 'KR', ...(e.region ? { addressRegion: t(e.region) } : {}) },
+      },
+      url: e.url,
+    },
+  })),
+};
+const sections = [
+  { title: '궁궐·종묘·조선왕릉 행사', items: palace },
+  { title: '국립박물관 전시', items: museum },
+];
+---
+
+<Base title={t('한국 역사 여행 행사 일정')} description={t('궁궐 행사, 국립박물관 전시, 지역 국가유산 행사와 무료 관람 혜택을 공식 사이트에서 매일 모읍니다.')} jsonLd={jsonLd}>
+    <header class="mb-8 pb-6 border-b border-rule">
+      <h1 class="font-serif text-2xl font-extrabold">{t('한국 역사 여행 행사 일정')}</h1>
+      <p class="mt-2 text-ink-soft text-sm">{t('궁궐 행사, 국립박물관 전시, 지역 국가유산 행사와 무료 관람 혜택을 공식 사이트에서 매일 모읍니다.')}</p>
+      <p class="mt-1 text-ink-soft text-sm">
+        {t('일정은 바뀔 수 있습니다. 가기 전에 공식 안내를 확인하세요.')}
+        {lang !== 'ko' && ` ${t('행사 이름과 장소는 공식 안내의 한국어 그대로 적습니다.')}`}
+      </p>
+    </header>
+
+    {
+      offers.length > 0 && (
+        <section class="mb-12">
+          <h2 class="font-serif text-xl font-bold mb-4">{t('무료 관람과 혜택')}</h2>
+          <ul class="grid sm:grid-cols-2 gap-4">
+            {offers.map((b) => (
+              <li class="border border-rule rounded bg-paper-raised p-4">
+                <h3 class="font-bold">{t(b.title)}</h3>
+                <p class="mt-1 text-sm text-ink-soft">{t(b.text)}</p>
+                <p class="mt-2 text-xs text-ink-soft">
+                  <a href={b.url} target="_blank" rel="noopener">{t(b.source)}</a> · {t('{date} 확인', { date: day(checked[b.id]!.asOf!) })}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      sections.map(({ title, items }) => (
+        <section class="mb-12">
+          <h2 class="font-serif text-xl font-bold mb-2">{t(title)}</h2>
+          {items.length === 0 && <p class="text-sm text-ink-soft">{t('지금 공지된 행사가 없습니다. 새 일정이 올라오면 자동으로 나타납니다.')}</p>}
+          <ul>{items.map((e) => <EventRow e={e} now={now} />)}</ul>
+        </section>
+      ))
+    }
+    <section class="mb-12">
+      <h2 class="font-serif text-xl font-bold mb-2">{t('지역 국가유산 행사')}</h2>
+      {local.length === 0 && <p class="text-sm text-ink-soft">{t('지금 공지된 행사가 없습니다. 새 일정이 올라오면 자동으로 나타납니다.')}</p>}
+      {
+        regions.map(([region, items]) => (
+          <details open={local.length <= 12} class="border-b border-rule">
+            <summary class="cursor-pointer py-3 font-bold">{t(region)} <span class="text-sm font-normal text-ink-soft">{items.length}</span></summary>
+            <ul class="pl-4">{items.map((e) => <EventRow e={e} now={now} />)}</ul>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="text-sm text-ink-soft">
+      <h2 class="font-bold mb-1">{t('일정을 가져온 곳')}</h2>
+      <ul>
+        {SOURCES.filter((s) => saved[s.id]?.asOf).map((s) => (
+          <li><a href={s.page} target="_blank" rel="noopener">{t(s.name)}</a> · {t('{date} 확인', { date: day(saved[s.id]!.asOf!) })}</li>
+        ))}
+      </ul>
+    </section>
+</Base>
+
+<script>
+  // 사이트를 다시 짓기 전에 끝난 행사는 가린다
+  const now = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  for (const row of document.querySelectorAll<HTMLElement>('[data-end]')) if (row.dataset.end! < now) row.hidden = true;
+</script>

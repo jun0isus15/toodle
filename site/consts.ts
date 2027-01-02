@@ -5,8 +5,10 @@
 export const SITE = {
   title: '걷고 보다',
   tagline: '전국의 국가유산과 박물관 전시를 찾아다닌 기록',
+  /** 첫 화면의 검색용 제목 */
+  headline: '한국 히스토리 여행, 국가유산 답사와 박물관 전시 기록',
   description:
-    '전국의 국가유산 답사기와 박물관 전시 관람기. 지하철과 자동차로 가는 방법, 입장료와 관람 시간까지 정리합니다.',
+    '한국 히스토리 여행 기록. 전국의 국가유산 답사기와 박물관 전시 관람기에 가는 방법, 입장료, 관람 시간을 함께 정리합니다.',
   url: 'https://toodle.page',
   /** 블로그가 놓이는 자리. 주소가 toodle.page/history-blog/ 가 된다. */
   base: '/history-blog',
@@ -32,6 +34,9 @@ export const CATEGORIES = [
   { slug: 'notes', name: '알아두기', icon: 'fa6-solid:circle-info', description: '입장료·예약·용어·준비물' },
   { slug: 'photos', name: '사진', icon: 'fa6-solid:camera', description: '답사 사진 아카이브' },
 ] as const;
+
+/** 태그 주소. 빈칸은 - 로 바꾼다. */
+export const tagSlug = (tag: string) => tag.trim().replace(/\s+/g, '-');
 
 export type CategoryName = (typeof CATEGORIES)[number]['name'];
 

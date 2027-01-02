@@ -143,8 +143,9 @@ export function toPins(post: Post, now: Date = new Date()): MapPin[] {
   return [...spots.values()];
 }
 
-export const formatDate = (d: Date) =>
-  new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }).format(d);
-
-export const formatShort = (d: Date) =>
-  new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+/** 두 편 이상에 붙은 태그. 태그 모음 페이지는 이것만 만든다. */
+export async function sharedTags(): Promise<{ tag: string; posts: Post[] }[]> {
+  const map = new Map<string, Post[]>();
+  for (const p of await getPosts()) for (const tag of new Set(p.data.tags)) map.set(tag, [...(map.get(tag) ?? []), p]);
+  return [...map].filter(([, posts]) => posts.length > 1).map(([tag, posts]) => ({ tag, posts })).sort((a, b) => b.posts.length - a.posts.length);
+}

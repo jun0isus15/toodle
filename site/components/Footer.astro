@@ -1,5 +1,8 @@
 ---
 import { SITE, CATEGORIES, withBase } from '../consts';
+import { i18n } from '../lib/i18n';
+
+const { t, href } = i18n(Astro.url);
 const year = new Date().getFullYear();
 ---
 
@@ -7,32 +10,33 @@ const year = new Date().getFullYear();
   <div class="max-w-6xl mx-auto px-5 py-10 text-sm text-ink-soft">
     <div class="flex flex-wrap gap-x-8 gap-y-4 justify-between">
       <div class="max-w-sm">
-        <p class="font-serif font-bold text-ink text-base">{SITE.title}</p>
-        <p class="mt-1 text-xs leading-relaxed">{SITE.description}</p>
+        <p class="font-serif font-bold text-ink text-base">{t(SITE.title)}</p>
+        <p class="mt-1 text-xs leading-relaxed">{t(SITE.description)}</p>
       </div>
 
-      <nav class="flex flex-col gap-1.5" aria-label="카테고리">
-        {CATEGORIES.map((c) => <a href={withBase(`/category/${c.slug}/`)} class="hover:text-accent">{c.name}</a>)}
+      <nav class="flex flex-col gap-1.5" aria-label={t('카테고리')}>
+        {CATEGORIES.map((c) => <a href={href(`/category/${c.slug}/`)} class="hover:text-accent">{t(c.name)}</a>)}
       </nav>
 
-      <nav class="flex flex-col gap-1.5" aria-label="기타">
-        <a href={withBase('/map/')} class="hover:text-accent">답사 지도</a>
-        <a href={withBase('/heritage/')} class="hover:text-accent">국가유산 색인</a>
-        <a href={withBase('/about/')} class="hover:text-accent">소개</a>
-        <a href={withBase('/rss.xml')} class="hover:text-accent">RSS</a>
-        <a href="/privacy/" class="hover:text-accent">방문 통계 안내</a>
+      <nav class="flex flex-col gap-1.5" aria-label={t('기타')}>
+        <a href={href('/map/')} class="hover:text-accent">{t('답사 지도')}</a>
+        <a href={href('/events/')} class="hover:text-accent">{t('행사 일정')}</a>
+        <a href={href('/heritage/')} class="hover:text-accent">{t('국가유산 색인')}</a>
+        <a href={href('/about/')} class="hover:text-accent">{t('소개')}</a>
+        <a href={withBase('/rss.xml')} class="hover:text-accent">{t('RSS 구독')}</a>
+        <a href="/privacy/" class="hover:text-accent">{t('방문 통계 안내')}</a>
       </nav>
     </div>
 
     <div class="mt-8 pt-6 border-t border-rule flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-faint">
-      <p>© {year} {SITE.author}. 사진과 글의 저작권은 작성자에게 있습니다.</p>
+      <p>© {year} {SITE.author}. {t('사진과 글의 저작권은 작성자에게 있습니다.')}</p>
       <p>
-        아이콘 <a
+        {t('아이콘')} <a
           href="https://fontawesome.com/license/free"
           rel="noopener noreferrer nofollow"
           target="_blank"
           class="underline hover:text-accent">Font Awesome Free</a
-        > (CC BY 4.0) · 지도 <a
+        > (CC BY 4.0) · {t('지도')} <a
           href="https://www.openstreetmap.org/copyright"
           rel="noopener noreferrer nofollow"
           target="_blank"

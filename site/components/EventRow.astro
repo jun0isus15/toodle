@@ -1,0 +1,26 @@
+---
+import { i18n } from '../lib/i18n';
+
+interface Props {
+  e: { title: string; venue: string; place: string; city?: string; start: string; end: string; free?: boolean; url: string };
+  now: string;
+}
+const { e, now } = Astro.props;
+const { lang, t, formatShort } = i18n(Astro.url);
+const day = (s: string) => formatShort(new Date(`${s}T12:00:00+09:00`));
+const left = Math.round((Date.parse(e.end) - Date.parse(now)) / 86400000);
+const on = e.start <= now;
+const place = e.venue && lang === 'ko' ? e.place.replace(e.venue, '').trim() : e.place;
+---
+
+<li data-end={e.end} class="py-4 border-b border-rule last:border-0">
+  <h3 class="font-bold"><a href={e.url} target="_blank" rel="noopener nofollow" lang="ko" class="no-underline hover:text-accent">{e.title}</a></h3>
+  <p class="mt-1 text-sm text-ink-soft">
+    {e.venue && <span>{t(e.venue)}</span>}{e.venue && place && ' · '}{(e.city || place) && <span lang="ko">{[e.city, place].filter(Boolean).join(' ')}</span>}
+  </p>
+  <p class="mt-1 text-sm">
+    {e.start === e.end ? day(e.start) : `${day(e.start)} ~ ${day(e.end)}`}
+    <span class:list={['ml-2 text-xs', on ? 'text-accent font-bold' : 'text-ink-soft']}>{on ? (left <= 14 ? t('{n}일 남음', { n: left }) : t('진행 중')) : t('{date} 시작', { date: day(e.start) })}</span>
+    {e.free && <span class="ml-2 text-xs text-ink-soft">{t('무료')}</span>}
+  </p>
+</li>

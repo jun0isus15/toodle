@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "studio": "vite --config studio/vite.config.mjs",
+    "events": "node scripts/events.mjs",
     "build": "astro build",
     "prebuild": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "postbuild": "node scripts/add-home.mjs && node scripts/verify-separation.mjs && node scripts/check-links.mjs",
@@ -17,7 +18,6 @@
   "dependencies": {
     "@astrojs/react": "^7.1.2",
     "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.4",
     "@iconify-json/fa6-regular": "^1.2.4",
     "@iconify-json/fa6-solid": "^1.2.4",
     "@tailwindcss/typography": "^0.5.20",

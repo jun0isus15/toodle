@@ -1,0 +1,90 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import MapView from '../../components/MapView.tsx';
+import { getPosts, sharedTags } from '../../lib/posts';
+import { SITE, tagSlug } from '../../consts';
+import { i18n, langPaths, mapWords } from '../../lib/i18n';
+import { localPins } from '../../lib/pins';
+
+export const getStaticPaths = langPaths;
+const { lang, t, href } = i18n(Astro.url);
+
+const posts = await getPosts();
+const [featured, ...rest] = posts;
+const pins = await localPins(posts, Astro.url);
+const tags = await sharedTags();
+
+const regions = new Set(pins.map((p) => p.region));
+const stats = [
+  { icon: 'fa6-solid:landmark', label: '답사', value: posts.filter((p) => p.data.kind === '유산').length },
+  { icon: 'fa6-solid:building-columns', label: '전시', value: posts.filter((p) => p.data.kind === '전시').length },
+  { icon: 'fa6-solid:map-location-dot', label: '시·도', value: regions.size },
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: t(SITE.title),
+  description: t(SITE.description),
+  url: new URL(href('/'), SITE.url).href,
+  inLanguage: lang,
+  author: { '@type': 'Person', name: SITE.author },
+  keywords: tags.map(({ tag }) => t(tag)).join(', '),
+  about: { '@type': 'Country', name: t('한국') },
+};
+---
+
+<Base wide jsonLd={jsonLd}>
+  <section class="max-w-(--container-measure) mx-auto">
+    <h1 class="font-serif text-3xl font-extrabold tracking-tight">{t(SITE.title)}</h1>
+    <p class="mt-2 text-ink-soft">{t(SITE.headline)}</p>
+
+    <dl class="mt-6 flex gap-6 flex-wrap">
+      {
+        stats.map((s) => (
+          <div class="flex items-baseline gap-2">
+            <Icon name={s.icon} class="w-3.5 h-3.5 text-accent translate-y-px" />
+            <dt class="text-sm text-ink-soft">{t(s.label)}</dt>
+            <dd class="font-serif font-bold text-lg">{s.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  {
+    pins.length > 0 && (
+      <section class="mt-10">
+        <div class="flex items-baseline justify-between mb-3">
+          <h2 class="font-serif text-xl font-bold">{t('다녀온 곳')}</h2>
+          <a href={href('/map/')} class="text-sm text-accent hover:underline">{t('전체 지도')} →</a>
+        </div>
+        {/* 스크롤로 보일 때만 불러온다 — 지도 JS 가 첫 화면 속도를 깎지 않게 */}
+        <MapView pins={pins} words={mapWords(lang)} postBase={href('/posts/')} height={340} client:visible />
+      </section>
+    )
+  }
+
+  <section class="mt-14 max-w-(--container-measure) mx-auto">
+    <h2 class="font-serif text-xl font-bold mb-5">{t('최근 글')}</h2>
+    {featured && <PostCard post={featured} featured />}
+    {rest.map((p) => <PostCard post={p} />)}
+    {posts.length === 0 && <p class="text-ink-soft">{t('아직 글이 없습니다.')}</p>}
+  </section>
+
+  {
+    tags.length > 0 && (
+      <nav class="mt-14 max-w-(--container-measure) mx-auto" aria-label={t('태그')}>
+        <h2 class="font-serif text-xl font-bold mb-4">{t('태그')}</h2>
+        <ul class="flex gap-2 flex-wrap">
+          {tags.map(({ tag }) => (
+            <li>
+              <a href={href(`/tags/${tagSlug(tag)}/`)} class="inline-block text-sm text-ink-soft border border-rule rounded-full px-3 py-1 no-underline hover:border-accent hover:text-accent">#{t(tag)}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+</Base>

@@ -1,45 +1,65 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { SITE, CATEGORIES, withBase } from '../consts';
+import { SITE, CATEGORIES } from '../consts';
+import { addressIn, i18n, LANGS, NAMES } from '../lib/i18n';
 
-const path = Astro.url.pathname;
-const isActive = (href: string) => path === href || path.startsWith(href);
+const { lang, page, t, href: to } = i18n(Astro.url);
+
+const isActive = (href: string) => page.startsWith(href);
 
 const nav = [
-  { href: withBase('/map/'), label: '지도', icon: 'fa6-solid:map-location-dot' },
-  { href: withBase('/heritage/'), label: '색인', icon: 'fa6-solid:list-ul' },
-  { href: withBase('/about/'), label: '소개', icon: 'fa6-solid:feather' },
+  { href: '/map/', label: '지도', icon: 'fa6-solid:map-location-dot' },
+  { href: '/events/', label: '행사 일정', icon: 'fa6-solid:calendar-days' },
+  { href: '/heritage/', label: '색인', icon: 'fa6-solid:list-ul' },
+  { href: '/about/', label: '소개', icon: 'fa6-solid:feather' },
 ];
 ---
 
 <header class="border-b border-rule sticky top-0 z-40 bg-paper/85 backdrop-blur-sm">
-  <div class="max-w-6xl mx-auto px-5">
-    <div class="flex items-center justify-between h-16 gap-4">
-      <a href={withBase('/')} class="flex items-baseline gap-2 shrink-0 no-underline">
-        <span class="font-serif text-xl font-extrabold tracking-tight">{SITE.title}</span>
-        <span class="hidden sm:inline text-xs text-ink-faint">{SITE.tagline}</span>
+  <div class="max-w-6xl mx-auto px-4 sm:px-5">
+    <div class="flex items-center justify-between h-16 gap-2 sm:gap-4">
+      <a href={to('/')} class="flex items-baseline gap-2 shrink-0 no-underline">
+        <span class="font-serif text-base min-[400px]:text-lg sm:text-xl font-extrabold tracking-tight">{t(SITE.title)}</span>
+        <span class="hidden lg:inline text-xs text-ink-faint">{t(SITE.tagline)}</span>
       </a>
 
-      <div class="flex items-center gap-1">
+      <div class="flex items-center sm:gap-1">
         {
           nav.map((n) => (
             <a
-              href={n.href}
+              href={to(n.href)}
+              aria-label={t(n.label)}
               class:list={[
-                'px-2.5 py-1.5 text-sm rounded flex items-center gap-1.5 hover:bg-accent-soft transition-colors',
+                'px-2 py-2 md:px-2.5 text-sm rounded items-center gap-1.5 hover:bg-accent-soft transition-colors',
+                // 좁은 화면에서는 소개를 아래쪽 메뉴에만 둔다
+                n.href === '/about/' ? 'hidden sm:flex' : 'flex',
                 isActive(n.href) ? 'text-accent font-bold' : 'text-ink-soft',
               ]}
             >
               <Icon name={n.icon} class="w-3.5 h-3.5" />
-              <span class="hidden sm:inline">{n.label}</span>
+              <span class="hidden md:inline">{t(n.label)}</span>
             </a>
           ))
         }
 
+        <details class="lang relative">
+          <summary aria-label={`Language: ${NAMES[lang]}`} class="list-none [&::-webkit-details-marker]:hidden cursor-pointer px-2 py-2 md:px-2.5 text-sm rounded flex items-center gap-1.5 text-ink-soft hover:bg-accent-soft transition-colors">
+            <Icon name="fa6-solid:globe" class="w-3.5 h-3.5" />
+            <span class="hidden md:inline">{NAMES[lang]}</span>
+          </summary>
+          <ul class="absolute right-0 top-full mt-1 min-w-32 border border-rule rounded bg-paper-raised shadow-[var(--shadow)] py-1 z-50">
+            {LANGS.map((l) => (
+              <li>
+                <a href={addressIn(l, page)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined} class:list={['block px-4 py-2 text-sm no-underline hover:bg-accent-soft', l === lang ? 'text-accent font-bold' : 'text-ink']}>{NAMES[l]}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+
         <button
           id="theme-toggle"
           type="button"
-          aria-label="밝은 테마와 어두운 테마 전환"
+          aria-label={t('밝은 테마와 어두운 테마 전환')}
           class="ml-1 p-2 rounded text-ink-soft hover:bg-accent-soft transition-colors"
         >
           <Icon name="fa6-solid:sun" class="w-3.5 h-3.5 hidden dark:block" />
@@ -48,20 +68,20 @@ const nav = [
       </div>
     </div>
 
-    <nav class="flex gap-1 -mb-px overflow-x-auto pb-0" aria-label="카테고리">
+    <nav class="flex gap-1 -mb-px overflow-x-auto pb-0" aria-label={t('카테고리')}>
       {
         CATEGORIES.map((c) => (
           <a
-            href={withBase(`/category/${c.slug}/`)}
+            href={to(`/category/${c.slug}/`)}
             class:list={[
               'px-3 py-2 text-sm whitespace-nowrap border-b-2 flex items-center gap-1.5 transition-colors',
-              path === withBase(`/category/${c.slug}/`)
+              page === `/category/${c.slug}/`
                 ? 'border-accent text-accent font-bold'
                 : 'border-transparent text-ink-soft hover:text-ink',
             ]}
           >
             <Icon name={c.icon} class="w-3.5 h-3.5" />
-            {c.name}
+            {t(c.name)}
           </a>
         ))
       }

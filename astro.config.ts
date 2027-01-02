@@ -1,6 +1,5 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
 import tailwindcss from '@tailwindcss/vite';
 // 개발 중에만 붙는 댓글 API. 빌드 결과물에는 들어가지 않습니다.
@@ -24,11 +23,11 @@ export default defineConfig({
   base: SITE.base,
 
   // 도메인을 구입하면 site/consts.ts 의 SITE.url 한 줄만 바꾸면
-  // 사이트맵·RSS·OG 태그·정규 URL 이 모두 따라갑니다.
+  // 사이트맵(scripts/add-home.mjs)·RSS·OG 태그·정규 URL 이 모두 따라갑니다.
   site: SITE.url,
   trailingSlash: 'always',
 
-  integrations: [react(), sitemap(), icon({ iconDir: 'site/icons' })],
+  integrations: [react(), icon({ iconDir: 'site/icons' })],
   vite: {
     plugins: [tailwindcss(), commentsDevApi()],
   },
