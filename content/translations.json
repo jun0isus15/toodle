@@ -91,7 +91,7 @@
   "방문한 나라": {"en": "Countries", "ja": "訪問元の国"},
   "날짜별 방문 수": {"en": "Visits by day", "ja": "日別の訪問数"},
   "성수대교 너머 남산타워, 서울": {"en": "N Seoul Tower beyond Seongsu Bridge, Seoul", "ja": "聖水大橋の向こうの南山タワー（ソウル）"},
-  "한강 건너에서 본 여의도와 당산철교, 서울": {"en": "Yeouido and Dangsan Railway Bridge across the Han River, Seoul", "ja": "漢江の対岸から見た汝矣島と堂山鉄橋（ソウル）"},
+  "한강 건너에서 본 여의도 야경, 서울": {"en": "Yeouido at night across the Han River, Seoul", "ja": "漢江の対岸から見た汝矣島の夜景（ソウル）"},
   "불국사, 경주": {"en": "Bulguksa Temple, Gyeongju", "ja": "仏国寺（慶州）"},
   "동궁과 월지, 경주": {"en": "Donggung Palace and Wolji Pond, Gyeongju", "ja": "東宮と月池（慶州）"},
   "경복궁 근정전, 서울": {"en": "Geunjeongjeon Hall, Gyeongbokgung Palace, Seoul", "ja": "景福宮 勤政殿（ソウル）"},
@@ -106,5 +106,5 @@
   "다음 사진": {"en": "Next photo", "ja": "次の写真"},
   "자동 넘기기 멈춤": {"en": "Pause slideshow", "ja": "自動再生を止める"},
   "첫 화면 사진 출처": {"en": "Photo credits", "ja": "トップ写真の出典"},
-  "모두 위키미디어 공용의 사진이며, 크기를 줄이고 화면에 맞게 잘라 보여 줍니다.": {"en": "All from Wikimedia Commons, resized and cropped to fit the screen.", "ja": "すべてウィキメディア・コモンズの写真で、縮小し画面に合わせて切り抜いています。"}
+  "위키미디어 공용과 Unsplash의 사진이며, 크기를 줄이고 화면에 맞게 잘라 보여 줍니다.": {"en": "From Wikimedia Commons and Unsplash, resized and cropped to fit the screen.", "ja": "ウィキメディア・コモンズとUnsplashの写真で、縮小し画面に合わせて切り抜いています。"}
 }
