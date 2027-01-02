@@ -6,6 +6,10 @@
 | `toodle.page/karl/` | Karl 소개 | `home/karl/` |
 | `toodle.page/games/` | 게임 목록과 게임 | `home/games/` (목록 카드는 `content/games.json`) |
 | `toodle.page/history-blog/` | 걷고 보다 — 국가유산 답사기와 전시 관람기 | `site/`, `content/` |
+| `toodle.page/en/`, `/ja/` | 메인, 게임 목록, Karl 의 영어·일본어판 | 빌드할 때 한국어 페이지와 `content/translations.json` 으로 만듦 |
+
+한국어 문장을 고치면 `content/translations.json` 의 같은 문장도 고칩니다. 번역이 없는 문장은 한국어로 나오고 빌드 기록에 표시됩니다.
+어떤 언어를 보여 줄지는 `home/lang.js` 가 정합니다.
 
 픽셀드로우에 모두에게 보일 그림은 `admin.toodle.page` 의 게임 화면에서만 올립니다. `content/pixel-arts/` 에 그림마다 파일 하나로 쌓이고,
 빌드할 때 `games/pixeldraw/arts.json` 으로 모입니다.

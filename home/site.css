@@ -36,6 +36,17 @@ a { color: inherit; text-decoration: none; }
 .bar a.main { background: var(--accent); color: #fff; }
 .bar a.main:hover { background: #843026; }
 
+/* 언어 고르기 */
+.lang { position: relative; }
+.lang summary { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 6px; font-weight: 500; cursor: pointer; list-style: none; white-space: nowrap; }
+.lang summary::-webkit-details-marker { display: none; }
+.lang summary:hover { background: #e2e2e0; }
+.lang svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.lang ul { position: absolute; top: calc(100% + 6px); right: 0; min-width: 132px; padding: 6px; list-style: none; border-radius: var(--r); background: #fff; box-shadow: 0 8px 28px rgb(23 25 28 / 0.18); }
+.bar .lang li a { display: block; padding: 11px 14px; }
+html:lang(ja) body { font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; word-break: normal; word-break: auto-phrase; line-break: strict; }
+html:lang(ja) :is(.hero h1, .bar .name) { font-family: 'Pretendard Variable', Pretendard, sans-serif; } /* 사이트 이름은 어느 언어에서나 같은 글꼴 */
+
 .hero {
   position: relative; overflow: hidden;
   height: calc(86svh - 52px); min-height: 540px; max-height: 900px;
@@ -141,7 +152,9 @@ footer { padding: 28px 24px; text-align: center; font-size: 14px; color: var(--s
 
 @media (max-width: 720px) {
   .bar { padding: 0 16px; }
-  .bar a.map { display: none; }
+  .bar a.map, .lang span { display: none; }
+  .bar > a:not(.name) { padding: 9px 10px; }
+  .lang summary { padding: 13px 11px; }
   .wrap { padding: 0 16px; }
   .pair, .paths ul { grid-template-columns: 1fr; }
   .go .btn { min-width: 0; flex: 1; max-width: 170px; padding: 11px 12px; }
@@ -166,3 +179,9 @@ footer { padding: 28px 24px; text-align: center; font-size: 14px; color: var(--s
   .games-top svg { height: 150px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .card:hover .shot > * { transform: none; } }
+@media (max-width: 360px) {
+  .bar { padding: 0 10px; gap: 0; font-size: 13px; }
+  .bar .name { font-size: 15px; }
+  .bar > a:not(.name) { padding: 9px 7px; white-space: nowrap; }
+  .lang summary { padding: 13px 8px; }
+}

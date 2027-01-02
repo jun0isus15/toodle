@@ -24,6 +24,13 @@
     for (const domain of ['', `; domain=${location.hostname}`]) document.cookie = `${name}=; max-age=0; path=/${domain}`;
   }
 
+  /* 언어판으로 옮겨 온 방문이면 lang.js 가 넘겨준 원래 출처를 쓰고 바로 지운다 */
+  let referrer = document.referrer;
+  try {
+    referrer = sessionStorage.getItem('came-from') ?? referrer;
+    sessionStorage.removeItem('came-from');
+  } catch { /* 위와 같음 */ }
+
   // 추적 거부를 켠 방문자와 자동 프로그램은 세지 않는다
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || navigator.webdriver) return;
 
@@ -38,7 +45,7 @@
   }
 
   let from = '';
-  try { from = new URL(document.referrer).hostname; } catch { /* 출처가 없다 */ }
+  try { from = new URL(referrer).hostname; } catch { /* 출처가 없다 */ }
   const inside = from === location.hostname || from.endsWith('.toodle.page');
   const arrived = performance.getEntriesByType('navigation')[0]?.type === 'navigate'; // 새로고침·뒤로 가기는 빼고
   if (arrived && !inside) count('visit', new URLSearchParams(location.search).get('utm_source') || from);
